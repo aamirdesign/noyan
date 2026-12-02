@@ -12,7 +12,8 @@
 index.html          صفحهٔ اصلی
 shop.html           فروشگاه + فیلتر و مرتب‌سازی
 product.html        صفحهٔ محصول (با ?id=...)
-cart.html           سبد خرید و ثبت سفارش
+cart.html           سبد خرید
+checkout.html       تسویه حساب، اطلاعات گیرنده و مرحلهٔ پرداخت
 about.html          داستان نویان
 contact.html        تماس + سوالات متداول
 assets/

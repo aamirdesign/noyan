@@ -9,6 +9,12 @@
   const $$ = (sel, ctx = document) => Array.from(ctx.querySelectorAll(sel));
   const FA = new Intl.NumberFormat("fa-IR");
   const money = (n) => FA.format(Math.round(n || 0));
+  const esc = (s) =>
+    String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const toEnDigits = (s) =>
+    String(s == null ? "" : s)
+      .replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
+      .replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
   const clamp = (n, a, b) => Math.min(Math.max(n, a), b);
   const load = (key, fallback) => {
     try {
@@ -33,6 +39,8 @@
   let wish = load(WISH_KEY, []);
   let coupon = load(COUPON_KEY, "");
   let lastFocus = null;
+  let checkoutStep = 1;
+  let checkoutInfo = null;
 
   /* ---------- icons ---------- */
   const I = {
@@ -205,6 +213,8 @@
       const t = totals();
       const sum = $("#drawerTotal");
       if (sum) sum.textContent = money(t.sub) + " تومان";
+      const cnt = $("#drawerCount");
+      if (cnt) cnt.textContent = FA.format(t.count) + " عدد";
       const btn = $("#drawerCheckout");
       if (btn) btn.classList.toggle("hide", !cart.length);
       const footNote = $("#drawerNote");
@@ -216,6 +226,7 @@
       }
     }
     renderCartPage();
+    renderCheckoutPage();
   }
 
   /* ---------- drawers / overlays ---------- */
@@ -262,8 +273,9 @@
         </div>
         <div class="drawer-body" id="drawerBody"></div>
         <div class="drawer-foot">
+          <div class="row"><span>تعداد اقلام</span><b id="drawerCount">۰</b></div>
           <div class="row"><span>جمع سبد</span><b id="drawerTotal">۰ تومان</b></div>
-          <a class="btn btn-dark btn-block" id="drawerCheckout" href="cart.html">مشاهده سبد و ثبت سفارش</a>
+          <a class="btn btn-dark btn-block" id="drawerCheckout" href="checkout.html">ادامه جهت تسویه</a>
           <p class="note" id="drawerNote"></p>
         </div>
       </aside>`;
@@ -909,29 +921,11 @@
       <div class="cart-layout">
         <div>
           <div class="cart-box">${cart.map((it) => itemHTML(it, true)).join("")}</div>
-          <form class="cart-box" id="checkoutForm" style="margin-top:14px;padding:20px 22px">
-            <h3 style="font-size:14px;margin-bottom:2px">اطلاعات ارسال</h3>
-            <p style="font-size:11px;color:var(--muted)">سفارش پس از ثبت توسط تیم ما تأیید می‌شود.</p>
-            <div class="checkout-fields">
-              <div class="field"><label for="coName">نام و نام خانوادگی *</label><input class="input" id="coName" name="name" required autocomplete="name" placeholder="مثلاً سینا محمدی"></div>
-              <div class="field"><label for="coPhone">شماره تماس *</label><input class="input" id="coPhone" name="phone" required inputmode="numeric" pattern="09[0-9]{9}" placeholder="09xxxxxxxxx"></div>
-              <div class="field"><label for="coCity">شهر *</label><input class="input" id="coCity" name="city" required placeholder="تهران"></div>
-              <div class="field"><label for="coPostal">کد پستی</label><input class="input" id="coPostal" name="postal" inputmode="numeric" placeholder="۱۰ رقم"></div>
-              <div class="field full"><label for="coAddr">آدرس کامل *</label><textarea class="input" id="coAddr" name="address" required placeholder="خیابان، کوچه، پلاک، واحد"></textarea></div>
-              <div class="field full"><label for="coNote">یادداشت سفارش</label><input class="input" id="coNote" name="note" placeholder="اختیاری"></div>
-            </div>
-            <div class="summary" style="margin-top:16px;padding:14px 0 0;border:0;background:transparent;position:static">
-              <div class="sum-row">روش پرداخت</div>
-              <label style="display:flex;align-items:center;gap:8px;font-size:11.5px;padding:6px 0">
-                <input type="radio" name="pay" value="link" checked> دریافت لینک پرداخت (پیامک)
-              </label>
-              <label style="display:flex;align-items:center;gap:8px;font-size:11.5px;padding:6px 0">
-                <input type="radio" name="pay" value="cod"> پرداخت در محل (تهران)
-              </label>
-              <button class="btn btn-dark btn-block" type="submit" style="margin-top:12px">ثبت نهایی سفارش ${I.arrowL}</button>
-              <p class="note" style="font-size:9.5px;text-align:center;margin-top:8px">با ثبت سفارش، شرایط ارسال و مرجوعی را می‌پذیرید.</p>
-            </div>
-          </form>
+          <div class="cart-box" style="margin-top:14px;padding:20px 22px">
+            <h3 style="font-size:14px;margin-bottom:2px">ادامهٔ سفارش</h3>
+            <p style="font-size:11px;color:var(--muted)">اطلاعات گیرنده و مرحلهٔ پرداخت در صفحهٔ تسویه حساب گرفته می‌شود.</p>
+            <a class="btn btn-dark btn-block" href="checkout.html" style="margin-top:14px">ادامه جهت تسویه ${I.arrowL}</a>
+          </div>
         </div>
 
         <aside class="summary">
@@ -945,8 +939,181 @@
           <div class="sum-row">هزینه ارسال <b>${t.ship === 0 ? "رایگان" : money(t.ship) + " تومان"}</b></div>
           <div class="sum-total"><span>مبلغ قابل پرداخت</span><b>${money(t.total)} تومان</b></div>
           <p class="note">${t.sub >= FREE_FROM ? "ارسال این سفارش رایگان است." : `${money(FREE_FROM - t.sub)} تومان تا ارسال رایگان`}</p>
+          <a class="btn btn-dark btn-block" href="checkout.html">ادامه جهت تسویه ${I.arrowL}</a>
         </aside>
       </div>`;
+  }
+
+  /* ---------- checkout (new flow) ---------- */
+  function renderCheckoutPage() {
+    const host = $("#checkoutPage");
+    if (!host) return;
+    const t = totals();
+
+    if (!cart.length) {
+      host.innerHTML = `
+        <div class="cart-empty" style="margin-top:26px">
+          <div class="e-ico">${I.bag}</div>
+          <h3>سبد خرید شما خالی است</h3>
+          <p>برای رفتن به تسویه، اول یک محصول انتخاب کنید. کالکشن جدید نویان منتظر شماست.</p>
+          <a class="btn btn-dark" href="shop.html">رفتن به فروشگاه ${I.arrowL}</a>
+        </div>`;
+      return;
+    }
+
+    if (checkoutStep === 2) {
+      renderCheckoutPay(host, t);
+      return;
+    }
+
+    const d = checkoutInfo || {};
+    host.innerHTML = `
+      <div class="checkout-layout">
+        <div class="checkout-col">
+          <div class="cart-box">
+            <div class="co-items-head">
+              <h3>محصولات سفارش</h3>
+              <span>${FA.format(t.count)} عدد · ${money(t.sub)} تومان</span>
+            </div>
+            ${cart.map((it) => itemHTML(it, true)).join("")}
+          </div>
+
+          <form class="cart-box checkout-form" id="checkoutForm" novalidate>
+            <div class="co-head">
+              <h3>اطلاعات گیرنده</h3>
+              <p>نام و نام خانوادگی، شماره تماس و آدرس دقیق را کامل وارد کنید.</p>
+            </div>
+            <div class="checkout-fields">
+              <div class="field full">
+                <label for="coName">نام و نام خانوادگی *</label>
+                <input class="input" id="coName" name="name" required autocomplete="name" placeholder="مثلاً سینا محمدی" value="${esc(d.name)}">
+              </div>
+              <div class="field full">
+                <label for="coPhone">شماره تماس *</label>
+                <input class="input" id="coPhone" name="phone" required inputmode="numeric" autocomplete="tel" placeholder="۰۹۱۲۳۴۵۶۷۸۹" value="${esc(d.phone)}">
+              </div>
+              <div class="field full">
+                <label for="coAddr">آدرس دقیق *</label>
+                <textarea class="input" id="coAddr" name="address" required placeholder="شهر، خیابان، کوچه، پلاک، واحد و کد پستی">${esc(d.address)}</textarea>
+              </div>
+              <div class="field full">
+                <label for="coNote">یادداشت سفارش (اختیاری)</label>
+                <input class="input" id="coNote" name="note" placeholder="مثلاً زنگ واحد را دو بار بزنید" value="${esc(d.note)}">
+              </div>
+            </div>
+            <button class="btn btn-dark btn-block" type="submit">تسویه ${I.arrowL}</button>
+            <p class="note">با زدن «تسویه» اطلاعات شما ثبت می‌شود و به مرحلهٔ پرداخت می‌روید.</p>
+          </form>
+        </div>
+
+        <aside class="summary">
+          <h3>خلاصه سفارش</h3>
+          <div class="coupon">
+            <input id="couponInput" placeholder="کد تخفیف (NOYAN10)" value="${coupon === "NOYAN10" ? coupon : ""}">
+            <button type="button" id="couponBtn">اعمال</button>
+          </div>
+          <div class="sum-row">جمع کالاها <b>${money(t.sub)} تومان</b></div>
+          ${t.discount ? `<div class="sum-row discount">تخفیف (۱۰٪) <b>− ${money(t.discount)} تومان</b></div>` : ""}
+          <div class="sum-row">هزینه ارسال <b>${t.ship === 0 ? "رایگان" : money(t.ship) + " تومان"}</b></div>
+          <div class="sum-total"><span>مبلغ قابل پرداخت</span><b>${money(t.total)} تومان</b></div>
+          <div class="co-steps">
+            <span class="co-step active">۱. اطلاعات گیرنده</span>
+            <span class="co-step">۲. پرداخت</span>
+          </div>
+          <p class="note">${t.sub >= FREE_FROM ? "ارسال این سفارش رایگان است." : `${money(FREE_FROM - t.sub)} تومان تا ارسال رایگان`}</p>
+        </aside>
+      </div>`;
+  }
+
+  function renderCheckoutPay(host, t) {
+    const d = checkoutInfo || {};
+    host.innerHTML = `
+      <div class="checkout-layout">
+        <div class="checkout-col">
+          <div class="cart-box">
+            <div class="co-items-head">
+              <h3>محصولات سفارش</h3>
+              <span>${FA.format(t.count)} عدد</span>
+            </div>
+            ${cart.map((it) => itemHTML(it, false)).join("")}
+          </div>
+
+          <div class="cart-box checkout-form">
+            <div class="co-head">
+              <h3>اطلاعات گیرنده</h3>
+              <p>این اطلاعات برای ارسال سفارش استفاده می‌شود.</p>
+            </div>
+            <div class="co-review">
+              <div><span>نام و نام خانوادگی</span><b>${esc(d.name)}</b></div>
+              <div><span>شماره تماس</span><b>${esc(d.phone)}</b></div>
+              <div><span>آدرس دقیق</span><b>${esc(d.address)}</b></div>
+              ${d.note ? `<div><span>یادداشت</span><b>${esc(d.note)}</b></div>` : ""}
+            </div>
+            <button class="btn btn-outline btn-block" type="button" data-edit-checkout>ویرایش اطلاعات</button>
+          </div>
+        </div>
+
+        <aside class="summary">
+          <h3>خلاصه پرداخت</h3>
+          <div class="sum-row">جمع کالاها <b>${money(t.sub)} تومان</b></div>
+          ${t.discount ? `<div class="sum-row discount">تخفیف (۱۰٪) <b>− ${money(t.discount)} تومان</b></div>` : ""}
+          <div class="sum-row">هزینه ارسال <b>${t.ship === 0 ? "رایگان" : money(t.ship) + " تومان"}</b></div>
+          <div class="sum-total"><span>مبلغ قابل پرداخت</span><b>${money(t.total)} تومان</b></div>
+
+          <div class="co-steps">
+            <span class="co-step">۱. اطلاعات گیرنده</span>
+            <span class="co-step active">۲. پرداخت</span>
+          </div>
+
+          <div class="pay-card">
+            <span class="s-ico">${I.shield}</span>
+            <h3>پرداخت با زرین‌پال</h3>
+            <p>درگاه پرداخت امن زرین‌پال هنوز روی سایت فعال نشده است. به‌زودی می‌توانید پرداخت آنلاین را کامل کنید.</p>
+            <div class="pay-amount"><span>مبلغ قابل پرداخت</span><b>${money(t.total)} تومان</b></div>
+            <button class="btn btn-lime btn-block" type="button" disabled>پرداخت با زرین‌پال</button>
+            <span class="pay-hint">${I.shield} درگاه پرداخت به‌زودی فعال می‌شود</span>
+            <a class="btn btn-outline btn-block" href="${NOYAN.whatsapp}" target="_blank" rel="noopener">هماهنگی پرداخت در واتساپ</a>
+            <p class="note">پس از فعال‌شدن درگاه، لینک پرداخت امن برای شما ارسال می‌شود.</p>
+          </div>
+        </aside>
+      </div>`;
+  }
+
+  function submitCheckout(form) {
+    const data = new FormData(form);
+    const info = {
+      name: String(data.get("name") || "").trim(),
+      phone: String(data.get("phone") || "").trim(),
+      address: String(data.get("address") || "").trim(),
+      note: String(data.get("note") || "").trim(),
+    };
+    if (!info.name) {
+      toast("نام و نام خانوادگی را وارد کنید");
+      form.querySelector('[name="name"]')?.focus();
+      return;
+    }
+    if (!info.phone) {
+      toast("شماره تماس را وارد کنید");
+      form.querySelector('[name="phone"]')?.focus();
+      return;
+    }
+    const phone = toEnDigits(info.phone).replace(/\D/g, "");
+    if (!/^09\d{9}$/.test(phone)) {
+      toast("شماره تماس معتبر وارد کنید (۰۹xxxxxxxxx)");
+      form.querySelector('[name="phone"]')?.focus();
+      return;
+    }
+    if (!info.address) {
+      toast("آدرس دقیق را وارد کنید");
+      form.querySelector('[name="address"]')?.focus();
+      return;
+    }
+    info.phone = phone;
+    checkoutInfo = info;
+    checkoutStep = 2;
+    renderCheckoutPage();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    toast("اطلاعات ثبت شد؛ ادامهٔ پرداخت");
   }
 
   /* ---------- order ---------- */
@@ -1025,7 +1192,8 @@
       const form = e.target;
       if (form.id === "checkoutForm") {
         e.preventDefault();
-        placeOrder(form);
+        if ($("#checkoutPage")) submitCheckout(form);
+        else placeOrder(form);
       }
       if (form.matches("[data-newsletter]")) {
         e.preventDefault();
@@ -1052,11 +1220,13 @@
           coupon = "NOYAN10";
           persist();
           renderCartPage();
+          renderCheckoutPage();
           toast("کد تخفیف ۱۰٪ اعمال شد");
         } else {
           coupon = "";
           persist();
           renderCartPage();
+          renderCheckoutPage();
           toast("کد تخفیف معتبر نیست");
         }
       }
@@ -1097,6 +1267,11 @@
       if (e.target.closest("[data-close-modal]")) {
         $$(".modal.open").forEach((m) => m.classList.remove("open"));
         if (!anyOverlayOpen()) lockScroll(false);
+      }
+      if (e.target.closest("[data-edit-checkout]")) {
+        checkoutStep = 1;
+        renderCheckoutPage();
+        window.scrollTo({ top: 0, behavior: "smooth" });
       }
       const term = e.target.closest("[data-search-term]");
       if (term) {
@@ -1203,6 +1378,7 @@
     initProduct();
     renderCart();
     renderCartPage();
+    renderCheckoutPage();
     renderWishStates();
     renderCounts();
     initReveal();
