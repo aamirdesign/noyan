@@ -8,7 +8,7 @@
   <meta property="og:title" content="نویان | بوتیک استریت‌ویر مردانه">
   <meta property="og:description" content="خاص‌ترین‌ها همین‌جان هست.">
   <meta property="og:type" content="website">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2308281e'/%3E%3Ccircle cx='48' cy='16' r='5' fill='%23d8f26b'/%3E%3Ctext x='30' y='45' font-size='34' font-family='Tahoma' fill='%23f7f4ea' text-anchor='middle'%3Eن%3C/text%3E%3C/svg%3E">
+  <link rel="icon" href="assets/img/logo-rn.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/Vazirmatn.woff2" as="font" type="font/woff2" crossorigin>
   <script>document.documentElement.classList.add("js");</script>
   <link rel="stylesheet" href="assets/css/style.css">
@@ -18,8 +18,8 @@
   <!-- announcement -->
   <div class="ticker" aria-hidden="true">
     <div class="ticker-track">
-      <span>ارسال رایگان بالای ۲٬۵۰۰٬۰۰۰ تومان <b>✦</b> تحویل ۲۴ تا ۴۸ ساعته در تهران <b>✦</b> تعویض سایز تا ۷ روز <b>✦</b> کالکشن پاییز ۱۴۰۵ آنلاین شد <b>✦</b></span>
-      <span>ارسال رایگان بالای ۲٬۵۰۰٬۰۰۰ تومان <b>✦</b> تحویل ۲۴ تا ۴۸ ساعته در تهران <b>✦</b> تعویض سایز تا ۷ روز <b>✦</b> کالکشن پاییز ۱۴۰۵ آنلاین شد <b>✦</b></span>
+      <span>ارسال رایگان بالای ۲٬۵۰۰٬۰۰۰ تومان <b>✦</b> ارسال به سراسر ایران <b>✦</b> تعویض سایز تا ۷ روز <b>✦</b> کالکشن پاییز ۱۴۰۵ آنلاین شد <b>✦</b></span>
+      <span>ارسال رایگان بالای ۲٬۵۰۰٬۰۰۰ تومان <b>✦</b> ارسال به سراسر ایران <b>✦</b> تعویض سایز تا ۷ روز <b>✦</b> کالکشن پاییز ۱۴۰۵ آنلاین شد <b>✦</b></span>
     </div>
   </div>
 
@@ -27,8 +27,7 @@
   <header class="site-head">
     <div class="container head-inner">
       <a class="brand" href="index.html" aria-label="نویان">
-        <span class="brand-fa">نویان</span>
-        <span class="brand-en">NOYAN</span>
+        <img class="brand-mark" src="assets/img/logo-rn.svg" alt="" width="52" height="52">
       </a>
       <nav class="nav" aria-label="منوی اصلی">
         <a href="index.html" data-page="home">خانه</a>
@@ -61,10 +60,24 @@
     </div>
   </header>
 
-  <main>
-    <!-- hero -->
+    <main>
+    <!-- story highlight + hero -->
     <section class="hero">
       <div class="container">
+        <div class="story-bar" data-reveal>
+          <button class="story-orb" type="button" data-open-story aria-label="پخش استوری نویان">
+            <span class="story-ring"><img src="assets/img/story.jpg" alt="بوتیک نویان" width="160" height="160"></span>
+            <span class="story-play">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8.2 5.4c0-1 1.1-1.6 2-1.1l9 5.6a1.3 1.3 0 0 1 0 2.2l-9 5.6c-.9.5-2-.1-2-1.1V5.4Z"/></svg>
+            </span>
+          </button>
+          <div class="story-copy">
+            <b>استوری نویان</b>
+            <span>یه سر به بوتیک بزن — ویدیوی کوتاه</span>
+          </div>
+          <span class="story-hint">برای پخش بزن</span>
+        </div>
+
         <div class="hero-card">
           <span class="hero-watermark" aria-hidden="true">NOYAN</span>
           <div class="hero-copy">
@@ -75,7 +88,9 @@
               <a class="btn btn-lime" href="shop.html">دیدن کالکشن
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
               </a>
-              <a class="btn btn-outline-light" href="about.html">داستان نویان</a>
+              <button class="btn btn-outline-light" type="button" data-open-story>یه نگاه به بوتیک
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5.5v13l10-6.5-10-6.5Z"/></svg>
+              </button>
             </div>
             <ul class="hero-proof">
               <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12.5 5 5L20 6.5"/></svg> ارسال رایگان بالای ۲٫۵ میلیون</li>
@@ -83,9 +98,14 @@
               <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12.5 5 5L20 6.5"/></svg> تضمین اصالت کالا</li>
             </ul>
           </div>
-          <div class="hero-media">
-            <img src="assets/img/hero-a.jpg" alt="استایل استریت‌ویر مردانه نویان" width="1200" height="1500" fetchpriority="high">
-            <span class="hero-side">NOYAN · DROP 02</span>
+
+          <div class="hero-stage">
+            <span class="hero-halo" aria-hidden="true"></span>
+            <span class="hero-word" aria-hidden="true">NOYAN</span>
+            <figure class="hero-cut">
+              <img src="assets/img/p7.jpg" alt="استایل استریت‌ویر مردانه نویان" width="1000" height="1250" fetchpriority="high">
+            </figure>
+            <span class="hero-stamp" aria-hidden="true">DROP<br>۰۲</span>
             <a class="float-product" href="product.html?id=noyan-hoodie">
               <img src="assets/img/p1.jpg" alt="هودی اورسایز نویان">
               <span class="fp-meta">
@@ -100,48 +120,27 @@
           </div>
         </div>
 
-        <ul class="trust">
-          <li>
-            <span class="t-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg></span>
-            <span><b>ارسال سریع</b><small>تهران ۲۴ ساعته</small></span>
-          </li>
-          <li>
-            <span class="t-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.4 3 8 7 10 4-2 7-5.6 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg></span>
-            <span><b>تضمین اصالت</b><small>تولید محدود نویان</small></span>
-          </li>
-          <li>
-            <span class="t-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2 6"/><path d="M20 5v6h-6"/></svg></span>
-            <span><b>تعویض آسان</b><small>تا ۷ روز پس از دریافت</small></span>
-          </li>
-          <li>
-            <span class="t-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13a8 8 0 0 1 16 0"/><path d="M4 13v4a2 2 0 0 0 2 2h1v-6H6a2 2 0 0 0-2 2ZM20 13v4a2 2 0 0 1-2 2h-1v-6h1a2 2 0 0 1 2 2Z"/></svg></span>
-            <span><b>پشتیبانی واقعی</b><small>مشاورهٔ سایز در واتساپ</small></span>
-          </li>
-        </ul>
+        <div class="hero-promo" data-reveal>
+          <div class="hp-item">
+            <span class="hp-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg></span>
+            <span><b>ارسال سریع</b>به سراسر ایران</span>
+          </div>
+          <div class="hp-item">
+            <span class="hp-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2 6"/><path d="M20 5v6h-6"/></svg></span>
+            <span><b>تعویض آسان</b>تا ۷ روز پس از دریافت</span>
+          </div>
+          <div class="hp-item">
+            <span class="hp-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.4 3 8 7 10 4-2 7-5.6 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+            <span><b>تضمین اصالت</b>تولید محدود نویان</span>
+          </div>
+          <div class="hp-item">
+            <span class="hp-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13a8 8 0 0 1 16 0"/><path d="M4 13v4a2 2 0 0 0 2 2h1v-6H6a2 2 0 0 0-2 2ZM20 13v4a2 2 0 0 1-2 2h-1v-6h1a2 2 0 0 1 2 2Z"/></svg></span>
+            <span><b>پشتیبانی واقعی</b>مشاورهٔ سایز در واتساپ</span>
+          </div>
+          <div class="hp-cta"><a class="btn btn-dark" href="shop.html">خرید کالکشن</a></div>
+        </div>
       </div>
     </section>
-
-    <!-- marquee -->
-    <div class="marquee" aria-hidden="true">
-      <div class="marquee-track">
-        <div>
-          <span>NOYAN</span><span class="star">✦</span>
-          <span class="alt">STREETWEAR</span><span class="star">✦</span>
-          <span>TEHRAN</span><span class="star">✦</span>
-          <span class="alt">DROP 02</span><span class="star">✦</span>
-          <span>FREE SHIPPING</span><span class="star">✦</span>
-          <span class="alt">NOYAN</span><span class="star">✦</span>
-        </div>
-        <div>
-          <span>NOYAN</span><span class="star">✦</span>
-          <span class="alt">STREETWEAR</span><span class="star">✦</span>
-          <span>TEHRAN</span><span class="star">✦</span>
-          <span class="alt">DROP 02</span><span class="star">✦</span>
-          <span>FREE SHIPPING</span><span class="star">✦</span>
-          <span class="alt">NOYAN</span><span class="star">✦</span>
-        </div>
-      </div>
-    </div>
 
     <!-- categories -->
     <section class="section" id="collections">
@@ -188,50 +187,29 @@
       </div>
     </section>
 
-    <!-- featured -->
+    <!-- newest — one horizontal row -->
     <section class="section">
       <div class="container">
-        <div class="sec-head" data-reveal>
+        <div class="sec-head picks-head" data-reveal>
           <div>
             <span class="eyebrow">کالکشن پاییز ۱۴۰۵</span>
             <h2 class="sec-title">تازه رسیده‌ها</h2>
           </div>
-          <a class="link-more" href="shop.html">مشاهده همه محصولات
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
-          </a>
+          <div class="picks-nav">
+            <a class="link-more ghost" href="shop.html">مشاهده همه</a>
+            <button class="nav-btn" type="button" data-featured-prev aria-label="قبلی">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </button>
+            <button class="nav-btn" type="button" data-featured-next aria-label="بعدی">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+            </button>
+          </div>
         </div>
-        <div class="grid-products" data-featured></div>
+        <div class="picks" data-featured></div>
       </div>
     </section>
 
-
-    <!-- drop -->
-    <section class="section">
-      <div class="container">
-        <div class="drop" data-reveal>
-          <div class="drop-media">
-            <figure><img src="assets/img/drop-1.jpg" alt="کالکشن زمستان نویان" loading="lazy"></figure>
-            <figure><img src="assets/img/drop-2.jpg" alt="رک کالکشن زمستان" loading="lazy"></figure>
-          </div>
-          <div class="drop-copy">
-            <span class="eyebrow light">DROP 02 — WINTER</span>
-            <h2>کالکشن زمستان، به‌زودی</h2>
-            <p>لایه‌های سنگین‌تر، رنگ‌های خنثی و چند سورپرایز. اعضای خبرنامه ۲۴ ساعت زودتر به دراپ دسترسی دارند.</p>
-            <div class="countdown" data-countdown="2026-12-15T20:00:00">
-              <div class="cd-item"><span class="cd-num" data-cd="d">۰۰</span><span class="cd-lbl">روز</span></div>
-              <div class="cd-item"><span class="cd-num" data-cd="h">۰۰</span><span class="cd-lbl">ساعت</span></div>
-              <div class="cd-item"><span class="cd-num" data-cd="m">۰۰</span><span class="cd-lbl">دقیقه</span></div>
-              <div class="cd-item"><span class="cd-num" data-cd="s">۰۰</span><span class="cd-lbl">ثانیه</span></div>
-            </div>
-            <a class="btn btn-lime" href="shop.html">پیش‌نمایش کالکشن
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
-            </a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- picks slider -->
+    <!-- bestsellers -->
     <section class="section">
       <div class="container">
         <div class="sec-head picks-head" data-reveal>
@@ -240,6 +218,7 @@
             <h2 class="sec-title">پرفروش‌ترین‌ها</h2>
           </div>
           <div class="picks-nav">
+            <a class="link-more ghost" href="shop.html">مشاهده همه</a>
             <button class="nav-btn" type="button" data-picks-prev aria-label="قبلی">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
             </button>
@@ -249,6 +228,26 @@
           </div>
         </div>
         <div class="picks" data-picks></div>
+      </div>
+    </section>
+
+    <!-- beige promo -->
+    <section class="section">
+      <div class="container">
+        <div class="promo-beige" data-reveal>
+          <div class="promo-beige-copy">
+            <span class="eyebrow">DROP 02 — WINTER</span>
+            <h2>کالکشن زمستان، به‌زودی</h2>
+            <p>لایه‌های سنگین‌تر، رنگ‌های خنثی و چند سورپرایز. اعضای خبرنامه ۲۴ ساعت زودتر به دراپ دسترسی دارند.</p>
+            <a class="btn btn-dark" href="shop.html">پیش‌نمایش کالکشن
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+            </a>
+          </div>
+          <div class="promo-beige-art">
+            <figure><img src="assets/img/drop-1.jpg" alt="کالکشن زمستان نویان" loading="lazy"></figure>
+            <figure><img src="assets/img/drop-2.jpg" alt="رک کالکشن زمستان" loading="lazy"></figure>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -277,7 +276,6 @@
         </div>
       </div>
     </section>
-
 
     <!-- reviews -->
     <section class="section" id="reviews">
@@ -312,8 +310,12 @@
             </span>
             <p>«کیفیت پارچهٔ هودی واقعاً بالاتر از قیمتش بود. سایز L دقیقاً اندازهٔ اورسایزی بود که می‌خواستم و بعد از دو بار شستن هم فرمش مونده.»</p>
             <div class="rev-author">
-              <span class="avatar">آ</span>
-              <span><b>آرمان ر.</b><small>تهران · هودی اورسایز نویان</small></span>
+              <span class="avatar"><img src="assets/img/hero-a.jpg" alt="آرمان" style="object-position:50% 26%" loading="lazy"></span>
+              <span>
+                <b>آرمان ر.</b>
+                <small>تهران · هودی اورسایز نویان</small>
+                <span class="rev-verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12.5 5 5L20 6.5"/></svg> خرید تأییدشده</span>
+              </span>
             </div>
           </article>
           <article class="rev" data-reveal style="--d:.1s">
@@ -326,8 +328,12 @@
             </span>
             <p>«بسته‌بندی تمیز و ارسال سریع. تی‌شرت استریت رو گرفتم، رنگ مشکی خیلی خوش‌رنگه و چاپش کیفیت خوبی داره. حتماً بازم خرید می‌کنم.»</p>
             <div class="rev-author">
-              <span class="avatar">س</span>
-              <span><b>سینا م.</b><small>اصفهان · تی‌شرت اورسایز استریت</small></span>
+              <span class="avatar"><img src="assets/img/p7.jpg" alt="سینا" style="object-position:50% 9%" loading="lazy"></span>
+              <span>
+                <b>سینا م.</b>
+                <small>اصفهان · تی‌شرت اورسایز استریت</small>
+                <span class="rev-verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12.5 5 5L20 6.5"/></svg> خرید تأییدشده</span>
+              </span>
             </div>
           </article>
           <article class="rev" data-reveal style="--d:.2s">
@@ -339,23 +345,92 @@
             </span>
             <p>«کاپشن نورث رو برای سفر گرفتم؛ سبک و گرمه و توی بارون هم جواب داد. تنها ایرادش اینه که سایز XL زود تموم شد.»</p>
             <div class="rev-author">
-              <span class="avatar">پ</span>
-              <span><b>پویا ک.</b><small>شیراز · کاپشن بومبر نورث</small></span>
+              <span class="avatar"><img src="assets/img/hero-c.jpg" alt="پویا" style="object-position:50% 28%" loading="lazy"></span>
+              <span>
+                <b>پویا ک.</b>
+                <small>شیراز · کاپشن بومبر نورث</small>
+                <span class="rev-verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12.5 5 5L20 6.5"/></svg> خرید تأییدشده</span>
+              </span>
             </div>
           </article>
         </div>
       </div>
     </section>
+
+    <!-- store + map -->
+    <section class="section" id="store">
+      <div class="container">
+        <div class="store-block" data-reveal>
+          <div class="store-info">
+            <span class="eyebrow">حضوری هم ببین</span>
+            <h2>بوتیک نویان، سبزوار</h2>
+            <p class="store-address">خراسان رضوی، سبزوار، روبه‌روی امیرکبیر ۱۸، بوتیک نویان. برای مراجعهٔ حضوری، قبلش هماهنگ کن.</p>
+            <div class="store-chips">
+              <span class="store-chip">شنبه تا پنجشنبه · ۱۰ تا ۲۰</span>
+              <span class="store-chip">پارکینگ نزدیک</span>
+            </div>
+            <div class="store-actions">
+              <a class="btn btn-dark" href="https://neshan.org/maps/@36.21760,57.67330,16z" target="_blank" rel="noopener">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                مسیریابی با نشان
+              </a>
+              <a class="btn btn-outline" href="https://balad.ir/search/%D8%A8%D9%88%D8%AA%DB%8C%DA%A9%20%D9%86%D9%88%DB%8C%D8%A7%D9%86%20%D8%B3%D8%A8%D8%B2%D9%88%D8%A7%D8%B1" target="_blank" rel="noopener">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                مسیریابی با بلد
+              </a>
+            </div>
+          </div>
+          <div class="store-map">
+            <iframe title="نقشهٔ بوتیک نویان در سبزوار" data-osm-src="https://www.openstreetmap.org/export/embed.html?bbox=57.6613%2C36.2103%2C57.6853%2C36.2249&amp;layer=mapnik&amp;marker=36.2176%2C57.6733" loading="lazy"></iframe>
+            <span class="store-pin"><i><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg></i> نویان · امیرکبیر ۱۸</span>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
+
+  <!-- story viewer -->
+  <div class="story-modal" data-story-modal aria-hidden="true">
+    <div class="story-shell" role="dialog" aria-modal="true" aria-label="استوری نویان">
+      <div class="story-progress" aria-hidden="true"><i class="active"></i><i></i><i></i></div>
+      <video class="story-video" data-story-video src="assets/video/story.webm" playsinline muted loop preload="metadata" hidden></video>
+      <div class="story-slides" data-story-slides>
+        <figure class="active"><img src="assets/img/story.jpg" alt="بوتیک نویان"></figure>
+        <figure><img src="assets/img/story-2.jpg" alt="رک لباس‌های نویان"></figure>
+        <figure><img src="assets/img/p7.jpg" alt="استایل نویان"></figure>
+      </div>
+      <div class="story-top">
+        <img src="assets/img/logo-rn.svg" alt="">
+        <div><b>نویان</b><span>بوتیک استریت‌ویر · سبزوار</span></div>
+      </div>
+      <button class="story-close" type="button" data-close-story aria-label="بستن">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <button class="story-zone prev" type="button" data-story-prev aria-label="قبلی"></button>
+      <button class="story-zone next" type="button" data-story-next aria-label="بعدی"></button>
+      <button class="story-nav prev" type="button" data-story-prev aria-label="قبلی">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+      <button class="story-nav next" type="button" data-story-next aria-label="بعدی">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <div class="story-foot">
+        <img src="assets/img/logo-rn.svg" alt="" width="40" height="40">
+        <div><b>کالکشن پاییز ۱۴۰۵</b><span>خاص‌ترین‌ها همین‌جان هست</span></div>
+        <a class="btn" href="shop.html">مشاهده کالکشن</a>
+      </div>
+    </div>
+  </div>
+
 
   <!-- footer -->
   <footer class="site-footer">
     <div class="footer-card">
       <div class="footer-top">
         <div class="f-brand">
-          <a class="brand" href="index.html" style="align-items:flex-start">
-            <span class="brand-fa">نویان</span>
-            <span class="brand-en">NOYAN</span>
+          <a class="brand brand-footer" href="index.html" aria-label="نویان">
+            <img class="brand-mark" src="assets/img/logo-rn.svg" alt="" width="50" height="50">
+            <span class="brand-text"><span class="brand-fa">نویان</span><span class="brand-en">NOYAN</span></span>
           </a>
           <p>بوتیک استریت‌ویر مردانهٔ نویان؛ انتخابی برای آن‌هایی که لباس را بخشی از لحن خودشان می‌دانند. خاص‌ترین‌ها همین‌جان هست.</p>
           <div class="socials">
@@ -412,13 +487,16 @@
         </div>
       </div>
       <div class="footer-bottom">
-        <span>© ۱۴۰۵ نویان — تمام حقوق محفوظ است.</span>
+        <div class="fb-right">
+          <div class="enamad-slot" aria-label="جای لوگوی اینماد"><span class="sr-only">جای لوگوی اینماد</span></div>
+          <span>© ۱۴۰۵ نویان — تمام حقوق محفوظ است.</span>
+        </div>
         <div class="pay-badges">
           <span>زرین‌پال</span>
           <span>شتاب</span>
           <span>پرداخت در محل</span>
         </div>
-        <span>ساخته‌شده در تهران ✳</span>
+        <span>سبزوار، امیرکبیر ۱۸ ✳</span>
       </div>
     </div>
   </footer>

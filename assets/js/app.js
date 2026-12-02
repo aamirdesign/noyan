@@ -258,7 +258,8 @@
     return (
       document.body.classList.contains("menu-open") ||
       document.body.classList.contains("search-open") ||
-      document.querySelector(".modal.open")
+      document.querySelector(".modal.open") ||
+      document.querySelector(".story-modal.open")
     );
   }
 
@@ -495,29 +496,11 @@
     items.forEach((el) => io.observe(el));
   }
 
-  function initFeatured() {
-    const grid = $("[data-featured]");
-    if (!grid) return;
-    const list = PRODUCTS.slice().sort(
-      (a, b) => (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0) || b.reviews - a.reviews
-    );
-    grid.innerHTML = list
-      .slice(0, 8)
-      .map((p) => cardHTML(p, true))
-      .join("");
-  }
-
-  function initPicks() {
-    const wrap = $("[data-picks]");
+  function initRow(wrap, prevSelector, nextSelector) {
     if (!wrap) return;
-    const list = PRODUCTS.slice().sort((a, b) => b.rating * b.reviews - a.rating * a.reviews);
-    wrap.innerHTML = list
-      .slice(0, 8)
-      .map((p) => cardHTML(p, true))
-      .join("");
-    const prev = $("[data-picks-prev]");
-    const next = $("[data-picks-next]");
-    const step = () => Math.min(320, wrap.clientWidth * 0.8);
+    const prev = $(prevSelector);
+    const next = $(nextSelector);
+    const step = () => Math.max(240, Math.min(340, wrap.clientWidth * 0.8));
     const rtl = getComputedStyle(wrap).direction === "rtl";
     prev?.addEventListener("click", () => wrap.scrollBy({ left: (rtl ? 1 : -1) * step(), behavior: "smooth" }));
     next?.addEventListener("click", () => wrap.scrollBy({ left: (rtl ? -1 : 1) * step(), behavior: "smooth" }));
@@ -540,6 +523,145 @@
       const dx = e.clientX - startX;
       wrap.scrollLeft = rtl ? startLeft + dx : startLeft - dx;
     });
+  }
+
+  function initFeatured() {
+    const wrap = $("[data-featured]");
+    if (!wrap) return;
+    const list = PRODUCTS.slice().sort(
+      (a, b) => (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0) || b.reviews - a.reviews
+    );
+    wrap.innerHTML = list.map((p) => cardHTML(p, true)).join("");
+    initRow(wrap, "[data-featured-prev]", "[data-featured-next]");
+  }
+
+  function initPicks() {
+    const wrap = $("[data-picks]");
+    if (!wrap) return;
+    const list = PRODUCTS.slice().sort((a, b) => b.rating * b.reviews - a.rating * a.reviews);
+    wrap.innerHTML = list
+      .slice(0, 10)
+      .map((p) => cardHTML(p, true))
+      .join("");
+    initRow(wrap, "[data-picks-prev]", "[data-picks-next]");
+  }
+
+  function initMaps() {
+    const frames = $$("iframe[data-osm-src]");
+    if (!frames.length) return;
+    const hydrate = () => {
+      frames.forEach((f) => {
+        if (!f.getAttribute("src")) f.src = f.dataset.osmSrc;
+      });
+    };
+    if (document.readyState === "complete") setTimeout(hydrate, 400);
+    else window.addEventListener("load", () => setTimeout(hydrate, 400), { once: true });
+
+    frames.forEach((f) => {
+      f.addEventListener("load", () => {
+        if (f.dataset.osmReady) return;
+        f.dataset.osmReady = "1";
+        setTimeout(() => {
+          if (f.dataset.osmSrc) f.src = f.dataset.osmSrc;
+        }, 350);
+      });
+    });
+
+    let rt = null;
+    window.addEventListener("resize", () => {
+      clearTimeout(rt);
+      rt = setTimeout(() => {
+        frames.forEach((f) => {
+          if (f.getAttribute("src")) f.src = f.getAttribute("src");
+        });
+      }, 800);
+    });
+  }
+
+  function initStory() {
+    const modal = $("[data-story-modal]");
+    if (!modal) return;
+    const slides = $$("[data-story-slides] figure", modal);
+    const bars = $$(".story-progress i", modal);
+    const slideWrap = $("[data-story-slides]", modal);
+    const video = $("[data-story-video]", modal);
+    let index = 0;
+    let timer = null;
+    let videoReady = false;
+
+    const stopTimer = () => {
+      if (timer) clearTimeout(timer);
+      timer = null;
+    };
+
+    function show(i) {
+      if (!slides.length) return;
+      index = (i + slides.length) % slides.length;
+      slides.forEach((s, n) => s.classList.toggle("active", n === index));
+      bars.forEach((b, n) => {
+        b.classList.remove("active", "done");
+        if (n < index) b.classList.add("done");
+        if (n === index) b.classList.add("active");
+      });
+      stopTimer();
+      if (!videoReady) {
+        timer = setTimeout(() => show(index + 1), 4600);
+      }
+    }
+
+    function openStory() {
+      videoReady = false;
+      stopTimer();
+      if (slideWrap) slideWrap.style.display = "";
+      if (video) {
+        video.pause();
+        video.hidden = true;
+        try { video.currentTime = 0; } catch (e) {}
+        video.onloadeddata = () => {
+          videoReady = true;
+          stopTimer();
+          modal.classList.add("video");
+          video.hidden = false;
+          if (slideWrap) slideWrap.style.display = "none";
+          video.play().catch(() => {});
+        };
+        video.onerror = () => {
+          videoReady = false;
+          modal.classList.remove("video");
+          video.hidden = true;
+          if (slideWrap) slideWrap.style.display = "";
+          show(0);
+        };
+        video.load();
+      }
+      modal.classList.add("open");
+      modal.setAttribute("aria-hidden", "false");
+      lockScroll(true);
+      show(0);
+    }
+
+    function closeStory() {
+      stopTimer();
+      modal.classList.remove("video");
+      modal.classList.remove("open");
+      modal.setAttribute("aria-hidden", "true");
+      if (video) {
+        video.pause();
+        video.onloadeddata = null;
+        video.onerror = null;
+        video.hidden = true;
+      }
+      if (!anyOverlayOpen()) lockScroll(false);
+    }
+
+    $$("[data-open-story]").forEach((b) => b.addEventListener("click", openStory));
+    $$("[data-close-story]").forEach((b) => b.addEventListener("click", closeStory));
+    $$("[data-story-prev]", modal).forEach((b) => b.addEventListener("click", () => { if (!videoReady) show(index - 1); }));
+    $$("[data-story-next]", modal).forEach((b) => b.addEventListener("click", () => { if (!videoReady) show(index + 1); }));
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeStory();
+    });
+    modal._closeStory = closeStory;
   }
 
   function initCategoriesCount() {
@@ -765,7 +887,10 @@
           <b>${money(p.price)}</b><span class="cur">تومان</span>
           ${p.oldPrice ? `<del>${money(p.oldPrice)} تومان</del>` : ""}
         </div>
-        <p class="pd-desc">${p.desc}</p>
+        <div class="pd-desc">
+          <span class="pd-desc-label">دربارهٔ محصول</span>
+          <p>${p.desc}</p>
+        </div>
 
         <div class="opt">
           <div class="opt-head"><b>رنگ: <span data-color-label>${state.color}</span></b></div>
@@ -1341,6 +1466,8 @@
         closeMenu();
         closeSearch();
         $$(".modal.open").forEach((m) => m.classList.remove("open"));
+        const story = $("[data-story-modal]");
+        if (story && story.classList.contains("open") && story._closeStory) story._closeStory();
         if (!anyOverlayOpen()) lockScroll(false);
       }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -1371,6 +1498,8 @@
     initForms();
     initFeatured();
     initPicks();
+    initStory();
+    initMaps();
     initCategoriesCount();
     initCountdown();
     initLookbook();

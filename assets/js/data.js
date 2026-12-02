@@ -14,7 +14,7 @@ const NOYAN = {
   instagram: "https://instagram.com/noyan.store",
   telegram: "https://t.me/noyanstore",
   whatsapp: "https://wa.me/989120000000",
-  address: "تهران، خیابان ولیعصر، پلاک ۰۰۰",
+  address: "خراسان رضوی، سبزوار، روبه‌روی امیرکبیر ۱۸، بوتیک نویان",
   shipping: 80000,
   freeShippingFrom: 2500000,
   instagramHandle: "@noyan.store",
