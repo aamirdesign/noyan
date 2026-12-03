@@ -294,7 +294,13 @@
           <span class="brand-fa">نویان</span>
           <span class="brand-en">NOYAN</span>
         </a>
-        <button class="icon-btn" type="button" data-close-menu aria-label="بستن">${I.close}</button>
+        <div class="mm-tools">
+          <button class="icon-btn theme-btn" type="button" data-theme-toggle aria-label="حالت شب" aria-pressed="false">
+            <svg class="ico-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8Z"/></svg>
+            <svg class="ico-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          </button>
+          <button class="icon-btn" type="button" data-close-menu aria-label="بستن">${I.close}</button>
+        </div>
       </div>
       <nav class="mm-links">
         <a href="index.html" data-page="home">خانه ${I.arrowL}</a>
@@ -609,14 +615,27 @@
       }
     }
 
-    function openStory() {
+    function openStory(startIndex = 0) {
+      const start = Number.isFinite(startIndex)
+        ? Math.max(0, Math.min(slides.length - 1, startIndex))
+        : 0;
       videoReady = false;
       stopTimer();
+      modal.classList.remove("video");
       if (slideWrap) slideWrap.style.display = "";
       if (video) {
         video.pause();
         video.hidden = true;
+        video.onloadeddata = null;
+        video.onerror = null;
         try { video.currentTime = 0; } catch (e) {}
+      }
+      modal.classList.add("open");
+      modal.setAttribute("aria-hidden", "false");
+      lockScroll(true);
+      show(start);
+
+      if (start === 0 && video) {
         video.onloadeddata = () => {
           videoReady = true;
           stopTimer();
@@ -634,10 +653,6 @@
         };
         video.load();
       }
-      modal.classList.add("open");
-      modal.setAttribute("aria-hidden", "false");
-      lockScroll(true);
-      show(0);
     }
 
     function closeStory() {
@@ -654,7 +669,12 @@
       if (!anyOverlayOpen()) lockScroll(false);
     }
 
-    $$("[data-open-story]").forEach((b) => b.addEventListener("click", openStory));
+    $$("[data-open-story]").forEach((b) =>
+      b.addEventListener("click", () => {
+        const n = parseInt(b.getAttribute("data-story-index") || "0", 10);
+        openStory(Number.isNaN(n) ? 0 : n);
+      })
+    );
     $$("[data-close-story]").forEach((b) => b.addEventListener("click", closeStory));
     $$("[data-story-prev]", modal).forEach((b) => b.addEventListener("click", () => { if (!videoReady) show(index - 1); }));
     $$("[data-story-next]", modal).forEach((b) => b.addEventListener("click", () => { if (!videoReady) show(index + 1); }));
@@ -1487,11 +1507,41 @@
     });
   }
 
+  /* ---------- theme ---------- */
+  function initTheme() {
+    const root = document.documentElement;
+    const btns = $$("[data-theme-toggle]");
+    const meta = document.querySelector('meta[name="theme-color"]');
+
+    const apply = (mode) => {
+      const dark = mode === "dark";
+      root.setAttribute("data-theme", dark ? "dark" : "light");
+      if (meta) meta.setAttribute("content", dark ? "#08140F" : "#F5F3ED");
+      btns.forEach((b) => {
+        b.setAttribute("aria-pressed", String(dark));
+        b.setAttribute("aria-label", dark ? "حالت روشن" : "حالت شب");
+      });
+    };
+
+    apply(root.getAttribute("data-theme") === "dark" ? "dark" : "light");
+
+    btns.forEach((b) => {
+      b.addEventListener("click", () => {
+        const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        try {
+          localStorage.setItem("noyan-theme", next);
+        } catch (e) {}
+        apply(next);
+      });
+    });
+  }
+
   /* ---------- boot ---------- */
   function boot() {
     injectDrawer();
     injectMenu();
     injectSearch();
+    initTheme();
     initHeader();
     initGlobalEvents();
     initAccordions();
