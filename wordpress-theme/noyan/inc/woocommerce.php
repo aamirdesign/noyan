@@ -308,22 +308,6 @@ function noyan_product_card( $product, $reveal = false ) {
 }
 
 /**
- * Cart count fragment.
- *
- * @param array $fragments Fragments.
- * @return array
- */
-function noyan_cart_count_fragment( $fragments ) {
-	if ( ! function_exists( 'WC' ) || ! WC()->cart ) {
-		return $fragments;
-	}
-	$count = WC()->cart->get_cart_contents_count();
-	$fragments['span[data-cart-count]'] = '<span class="count" data-cart-count>' . esc_html( number_format_i18n( $count ) ) . '</span>';
-	return $fragments;
-}
-add_filter( 'woocommerce_add_to_cart_fragments', 'noyan_cart_count_fragment' );
-
-/**
  * Persian add-to-cart labels.
  *
  * @param string $text Text.
