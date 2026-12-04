@@ -6,6 +6,16 @@
 
 ---
 
+## نسخهٔ وردپرس
+
+نسخهٔ کامل وردپرسی سایت در پوشهٔ [`wordpress-theme/noyan`](wordpress-theme/noyan) قرار دارد و با ووکامرس، سفارشی‌ساز و قالب‌های اختصاصی محصول کار می‌کند.
+
+- راهنمای نصب و راه‌اندازی: [`wordpress-theme/README.md`](wordpress-theme/README.md)
+- فایل استقرار cPanel: [`.cpanel.yml`](.cpanel.yml)
+- مسیر نهایی روی هاست: `public_html/wp-content/themes/noyan`
+
+---
+
 ## ساختار پروژه
 
 ```

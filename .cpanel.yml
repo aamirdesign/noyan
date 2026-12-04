@@ -1,0 +1,7 @@
+---
+deployment:
+  tasks:
+    # مسیر قالب در هاست. اگر وردپرس در پوشهٔ دیگری نصب است، فقط همین خط را عوض کنید.
+    - export DEPLOYPATH=$HOME/public_html/wp-content/themes/noyan
+    - /bin/mkdir -p "$DEPLOYPATH"
+    - /bin/cp -R wordpress-theme/noyan/. "$DEPLOYPATH"/

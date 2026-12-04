@@ -1,0 +1,68 @@
+<?php
+/**
+ * Home categories.
+ *
+ * @package Noyan
+ */
+
+$limit = absint( noyan_mod( 'cat_limit', 7 ) );
+$terms = array();
+
+if ( taxonomy_exists( 'product_cat' ) ) {
+	$terms = get_terms( array(
+		'taxonomy'   => 'product_cat',
+		'hide_empty' => false,
+		'number'     => $limit,
+		'exclude'    => array( (int) get_option( 'default_product_cat' ) ),
+		'orderby'    => 'name',
+	) );
+}
+
+if ( is_wp_error( $terms ) ) {
+	$terms = array();
+}
+
+$icons = array(
+	'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4a4 4 0 0 0 8 0l3 1.5L21 10l-3 2v8H6v-8l-3-2 2-4.5L8 4Z"/><path d="M9.5 4.5c0 1.5 1 2.5 2.5 2.5s2.5-1 2.5-2.5"/></svg>',
+	'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4.5 3 7l1.5 4L7 10v10h10V10l2.5 1L21 7l-5-2.5"/><path d="M8.5 4.5c.6 1.4 1.9 2.2 3.5 2.2s2.9-.8 3.5-2.2"/></svg>',
+	'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5 4 7l-2 4 3 2v8h14v-8l3-2-2-4-3-2c-.5 1.6-2.4 2.6-5 2.6S7.5 6.6 7 5Z"/><path d="M9 9v10M15 9v10"/></svg>',
+	'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4 5 6 3 10l3 2 1-1v9h10v-9l1 1 3-2-2-4-3-2c-.5 1.6-2 2.5-4 2.5S8.5 5.6 8 4Z"/></svg>',
+	'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4 4 6 3 12l2 1v8h14v-8l2-1-1-6-4-2"/><path d="M12 4v17M8 8l4 2 4-2"/></svg>',
+	'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10l1 18h-4l-2-9-2 9H6L7 3Z"/><path d="M7 7h10"/></svg>',
+	'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l1 12H4L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
+);
+?>
+<section class="section" id="collections">
+	<div class="container">
+		<div class="sec-head" data-reveal>
+			<div>
+				<span class="eyebrow"><?php echo esc_html( noyan_mod( 'cat_eyebrow', 'دسته‌بندی‌ها' ) ); ?></span>
+				<h2 class="sec-title"><?php echo esc_html( noyan_mod( 'cat_title', 'دنبال چه چیزی هستی؟' ) ); ?></h2>
+			</div>
+			<a class="link-more" href="<?php echo esc_url( noyan_shop_url() ); ?>"><?php echo esc_html( noyan_mod( 'cat_more_text', 'همهٔ محصولات' ) ); ?> <?php echo noyan_icon( 'arrow-left', 16 ); // phpcs:ignore ?></a>
+		</div>
+
+		<div class="cats" data-reveal>
+			<?php if ( $terms ) : ?>
+				<?php foreach ( $terms as $i => $term ) : ?>
+					<a class="cat" href="<?php echo esc_url( get_term_link( $term ) ); ?>">
+						<?php echo $icons[ $i % count( $icons ) ]; // phpcs:ignore ?>
+						<b><?php echo esc_html( $term->name ); ?></b>
+						<small><?php echo esc_html( number_format_i18n( $term->count ) . ' محصول' ); ?></small>
+					</a>
+				<?php endforeach; ?>
+			<?php else : ?>
+				<?php
+				$fallback = array( 'هودی', 'دورس', 'سویشرت', 'تی‌شرت', 'کاپشن', 'شلوار', 'اکسسوری' );
+				foreach ( $fallback as $i => $name ) :
+					?>
+					<a class="cat" href="<?php echo esc_url( noyan_shop_url( $name ) ); ?>">
+						<?php echo $icons[ $i % count( $icons ) ]; // phpcs:ignore ?>
+						<b><?php echo esc_html( $name ); ?></b>
+						<small>به‌زودی</small>
+					</a>
+				<?php endforeach; ?>
+			<?php endif; ?>
+		</div>
+	</div>
+</section>
