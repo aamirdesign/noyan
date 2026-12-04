@@ -37,6 +37,21 @@ function noyan_toman_symbol( $symbol, $currency ) {
 add_filter( 'woocommerce_currency_symbol', 'noyan_toman_symbol', 10, 2 );
 
 /**
+ * Keep the header cart counter in sync with AJAX add-to-cart.
+ *
+ * @param array $fragments Fragments.
+ * @return array
+ */
+function noyan_cart_count_fragment( $fragments ) {
+	$count = ( function_exists( 'WC' ) && WC()->cart ) ? WC()->cart->get_cart_contents_count() : 0;
+
+	$fragments['span[data-cart-count]'] = '<span class="count" data-cart-count' . ( $count ? '' : ' hidden' ) . '>' . esc_html( number_format_i18n( $count ) ) . '</span>';
+
+	return $fragments;
+}
+add_filter( 'woocommerce_add_to_cart_fragments', 'noyan_cart_count_fragment' );
+
+/**
  * Products query helper.
  *
  * @param int    $limit   Number of products.

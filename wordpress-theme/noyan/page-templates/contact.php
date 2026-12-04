@@ -78,6 +78,23 @@ $sent = isset( $_GET['sent'] ) ? sanitize_text_field( wp_unslash( $_GET['sent'] 
 	</div>
 </section>
 
+<?php
+// Optional content added to the contact page in WordPress.
+while ( have_posts() ) :
+	the_post();
+	$content = trim( get_the_content() );
+	if ( $content ) :
+		?>
+		<section class="section" style="padding-top:0">
+			<div class="container page-content" data-reveal>
+				<?php the_content(); ?>
+			</div>
+		</section>
+		<?php
+	endif;
+endwhile;
+?>
+
 <section class="section" id="faq">
 	<div class="container">
 		<div class="sec-head" data-reveal style="justify-content:center;text-align:center">
