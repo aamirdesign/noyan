@@ -65,7 +65,7 @@
     mail: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>',
     phone: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 3h3l2 5-2.3 1.5a12 12 0 0 0 5.8 5.8L16 13l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2Z"/></svg>',
     instagram: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg>',
-    telegram: '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 4.3 2.9 11.5c-.9.3-.9 1.5 0 1.8l4.3 1.5 1.6 5.1c.2.7 1.1.9 1.6.3l2.4-2.5 4.5 3.3c.6.4 1.4.1 1.6-.6l3.3-15.4c.2-.9-.7-1.6-1.6-1.2ZM9.6 14.6l-.4 3.7-1-3.4 8.7-6.1-7.3 5.8Z"/></svg>',
+    email: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg>',
     whatsapp: '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.4 14.1c-.2.7-1.3 1.3-1.9 1.4-.5.1-1.1.1-1.8-.1-5.1-2.1-6.5-6.2-6.6-6.5-.2-.4-.9-1.5-.9-2.9 0-1.4.7-2 1-2.3.2-.3.5-.4.7-.4h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.4 0 .6l-.4.6-.4.4c-.1.1-.3.3-.1.6.3.5 1.1 1.7 2.3 2.7 1.5 1.3 2.7 1.7 3 1.8.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l1.9.9c.4.2.5.3.5.5 0 .1 0 .7-.3 1.4Z"/></svg>',
   };
 
@@ -313,7 +313,7 @@
         <a class="btn btn-lime btn-block" href="shop.html">خرید کالکشن جدید</a>
         <div class="socials">
           <a href="${NOYAN.instagram}" target="_blank" rel="noopener" aria-label="اینستاگرام">${I.instagram}</a>
-          <a href="${NOYAN.telegram}" target="_blank" rel="noopener" aria-label="تلگرام">${I.telegram}</a>
+          <a href="mailto:${NOYAN.email}" aria-label="ایمیل">${I.email}</a>
           <a href="${NOYAN.whatsapp}" target="_blank" rel="noopener" aria-label="واتساپ">${I.whatsapp}</a>
         </div>
       </div>`;
@@ -972,7 +972,7 @@
             <button type="button" class="acc-btn" aria-expanded="false" data-acc>ارسال و مرجوعی ${I.plus}</button>
             <div class="acc-panel">
               <div class="acc-inner">
-                ارسال تهران ۲۴ تا ۴۸ ساعت کاری و شهرستان ۲ تا ۴ روز کاری. تعویض سایز تا ۷ روز، در صورت سالم بودن برچسب و عدم استفاده. هزینهٔ ارسال مرجوعی در صورت ایراد تولیدی با نویان است.
+                ارسال سبزوار ۲۴ تا ۴۸ ساعت کاری و شهرستان ۲ تا ۴ روز کاری. تعویض سایز تا ۷ روز، در صورت سالم بودن برچسب و عدم استفاده. هزینهٔ ارسال مرجوعی در صورت ایراد تولیدی با نویان است.
               </div>
             </div>
           </div>
@@ -1301,7 +1301,7 @@
       const wa = $("#orderWa");
       if (wa) {
         const txt = encodeURIComponent(`سلام، سفارش ${code} را ثبت کردم. مبلغ: ${money(t.total)} تومان`);
-        wa.href = `https://wa.me/989120000000?text=${txt}`;
+        wa.href = `https://wa.me/989330337993?text=${txt}`;
       }
       modal.classList.add("open");
       lockScroll(true);
@@ -1351,8 +1351,18 @@
         e.preventDefault();
         const name = form.querySelector('[name="name"]');
         if (!name?.value.trim()) return toast("نام خود را وارد کنید");
+        const val = (sel) => (form.querySelector(sel)?.value || "").trim();
+        const lines = [
+          "سلام نویان، پیام از فرم تماس سایت:",
+          `نام: ${val('[name="name"]')}`,
+          `شماره: ${val('[name="phone"]')}`,
+          `موضوع: ${val('[name="subject"]') || "—"}`,
+          `پیام: ${val('[name="message"]')}`,
+        ];
+        const url = `https://wa.me/989330337993?text=${encodeURIComponent(lines.join("\n"))}`;
+        window.open(url, "_blank", "noopener");
         form.reset();
-        toast("پیام شما دریافت شد؛ به‌زودی پاسخ می‌دهیم");
+        toast("پیام برای واتساپ نویان آماده شد");
       }
     });
 
