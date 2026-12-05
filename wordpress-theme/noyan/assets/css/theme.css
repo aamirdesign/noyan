@@ -499,7 +499,10 @@
 .pd-cart .single_add_to_cart_button:hover { background: var(--brand); }
 .pd-cart .single_add_to_cart_button.disabled { opacity: 0.45; cursor: not-allowed; }
 .pd-cart .stock { font-size: 11px; color: var(--muted); width: 100%; }
-.pd-cart .woocommerce-variation-price { width: 100%; font-weight: 800; }
+.pd-cart .woocommerce-variation-price { width: 100%; font-weight: 800; font-size: 15px; }
+.pd-cart .woocommerce-variation-price .price { color: var(--ink); }
+.pd-cart .woocommerce-variation-availability { width: 100%; font-size: 11px; color: var(--muted); }
+.pd-cart .woocommerce-variation-add-to-cart { margin-top: 4px; }
 
 /* variation swatches built by JS */
 .pd-cart .variations { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
@@ -533,11 +536,17 @@
   transition: 0.2s;
 }
 .noyan-swatch:hover { border-color: var(--brand); color: var(--brand); }
+.noyan-swatch:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  text-decoration: line-through;
+}
 .noyan-swatch.active {
   background: var(--deep);
   border-color: var(--deep);
   color: var(--white);
 }
+.noyan-swatch.active:disabled { opacity: 0.55; }
 .noyan-swatch i {
   width: 15px;
   height: 15px;

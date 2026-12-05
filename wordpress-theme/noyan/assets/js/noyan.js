@@ -652,6 +652,39 @@
       on(select, "change", sync);
       sync();
     });
+
+    // Keep swatches in sync with WooCommerce availability updates.
+    function syncVariationSwatches() {
+      $$(".pd-cart .variations select").forEach(function (select) {
+        var td = select.closest("td") || select.parentElement;
+        if (!td) return;
+        var box = td.querySelector(".noyan-swatches");
+        if (!box) return;
+        $$("option", select).forEach(function (opt) {
+          if (!opt.value) return;
+          $$(".noyan-swatch", box).forEach(function (b) {
+            if (b.getAttribute("data-value") !== opt.value) return;
+            b.classList.toggle("active", opt.value === select.value);
+            b.disabled = opt.disabled;
+          });
+        });
+      });
+    }
+
+    if (window.jQuery) {
+      window.jQuery(document.body).on(
+        "woocommerce_update_variation_values found_variation reset_data",
+        syncVariationSwatches
+      );
+      window.jQuery(document.body).on("found_variation", function (event, variation) {
+        var main = document.getElementById("pdMainImg");
+        if (main && variation && variation.image && variation.image.src) {
+          main.setAttribute("src", variation.image.src);
+        }
+      });
+    }
+
+    syncVariationSwatches();
   }
 
   /* ---------------------------------------------------------

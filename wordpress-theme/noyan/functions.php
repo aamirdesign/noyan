@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'NOYAN_VERSION', '1.2.0' );
+define( 'NOYAN_VERSION', '1.3.0' );
 define( 'NOYAN_DIR', get_template_directory() );
 define( 'NOYAN_URI', get_template_directory_uri() );
 
@@ -56,6 +56,37 @@ function noyan_is_elementor_page( $post_id = 0 ) {
 }
 
 /**
+ * Whether the Elementor editor or its preview iframe is rendering.
+ *
+ * The editor loads the page inside an iframe with an `elementor-preview`
+ * query argument. Forcing the theme front page there breaks the editor and
+ * shows the "could not load" / safe-mode dialog.
+ *
+ * @return bool
+ */
+function noyan_is_elementor_editor() {
+	if ( isset( $_GET['elementor-preview'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		return true;
+	}
+
+	if ( ! class_exists( '\Elementor\Plugin' ) ) {
+		return false;
+	}
+
+	$elementor = \Elementor\Plugin::$instance;
+
+	if ( isset( $elementor->editor ) && $elementor->editor->is_edit_mode() ) {
+		return true;
+	}
+
+	if ( isset( $elementor->preview ) && $elementor->preview->is_preview_mode() ) {
+		return true;
+	}
+
+	return false;
+}
+
+/**
  * Keep the built-in front page template when its sections are enabled.
  *
  * Elementor's Canvas template bypasses the theme header/footer and
@@ -67,6 +98,19 @@ function noyan_is_elementor_page( $post_id = 0 ) {
  */
 function noyan_front_page_template( $template ) {
 	if ( ! is_front_page() ) {
+		return $template;
+	}
+
+	// Elementor's editor iframe must receive the page content, not the
+	// built-in sections, otherwise the editor cannot load the document.
+	if ( noyan_is_elementor_editor() ) {
+		$front = locate_template( 'front-page.php' );
+		$page  = locate_template( 'page.php' );
+
+		if ( $front && $page && realpath( $template ) === realpath( $front ) ) {
+			return $page;
+		}
+
 		return $template;
 	}
 
@@ -420,4 +464,5 @@ require_once NOYAN_DIR . '/inc/template-tags.php';
 require_once NOYAN_DIR . '/inc/customizer.php';
 require_once NOYAN_DIR . '/inc/setup.php';
 require_once NOYAN_DIR . '/inc/woocommerce.php';
+require_once NOYAN_DIR . '/inc/variations.php';
 require_once NOYAN_DIR . '/inc/contact.php';
