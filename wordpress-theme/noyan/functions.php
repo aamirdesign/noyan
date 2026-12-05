@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'NOYAN_VERSION', '1.0.0' );
+define( 'NOYAN_VERSION', '1.1.0' );
 define( 'NOYAN_DIR', get_template_directory() );
 define( 'NOYAN_URI', get_template_directory_uri() );
 
@@ -23,6 +23,64 @@ define( 'NOYAN_URI', get_template_directory_uri() );
 function noyan_mod( $key, $default = '' ) {
 	return get_theme_mod( 'noyan_' . $key, $default );
 }
+
+/**
+ * Whether a built-in section is enabled in the customizer.
+ *
+ * @param string $key     Section key without the show_ prefix.
+ * @param bool   $default Default state.
+ * @return bool
+ */
+function noyan_show( $key, $default = true ) {
+	$value = get_theme_mod( 'noyan_show_' . $key, $default ? 1 : 0 );
+
+	return (bool) $value;
+}
+
+/**
+ * Check whether a post was built with Elementor.
+ *
+ * @param int $post_id Optional post ID.
+ * @return bool
+ */
+function noyan_is_elementor_page( $post_id = 0 ) {
+	$post_id = $post_id ? (int) $post_id : (int) get_the_ID();
+
+	if ( ! $post_id || ! did_action( 'elementor/loaded' ) || ! class_exists( '\Elementor\Plugin' ) ) {
+		return false;
+	}
+
+	$document = \Elementor\Plugin::$instance->documents->get( $post_id );
+
+	return $document && $document->is_built_with_elementor();
+}
+
+/**
+ * Keep the built-in front page template when its sections are enabled.
+ *
+ * Elementor's Canvas template bypasses the theme header/footer and
+ * front-page.php. When the site owner wants the built-in sections
+ * (or both), the theme template must win so the switches keep working.
+ *
+ * @param string $template Template path.
+ * @return string
+ */
+function noyan_front_page_template( $template ) {
+	if ( ! is_front_page() ) {
+		return $template;
+	}
+
+	$mode = noyan_mod( 'home_mode', 'sections' );
+
+	if ( ! in_array( $mode, array( 'sections', 'both' ), true ) ) {
+		return $template;
+	}
+
+	$front = locate_template( 'front-page.php' );
+
+	return $front ? $front : $template;
+}
+add_filter( 'template_include', 'noyan_front_page_template', 99 );
 
 /**
  * Convert Latin digits to Persian digits.
@@ -109,6 +167,18 @@ function noyan_setup() {
 	add_image_size( 'noyan-square', 700, 700, true );
 }
 add_action( 'after_setup_theme', 'noyan_setup' );
+
+/**
+ * Register header/footer/single/archive locations for Elementor Pro.
+ *
+ * @param object $manager Elementor theme manager.
+ */
+function noyan_elementor_locations( $manager ) {
+	if ( method_exists( $manager, 'register_all_core_location' ) ) {
+		$manager->register_all_core_location();
+	}
+}
+add_action( 'elementor/theme/register_locations', 'noyan_elementor_locations' );
 
 /**
  * Force Persian RTL attributes even on an English WordPress install.

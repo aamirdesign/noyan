@@ -35,6 +35,7 @@ $sent = isset( $_GET['sent'] ) ? sanitize_text_field( wp_unslash( $_GET['sent'] 
 				<p class="contact-map-note"><?php echo esc_html( noyan_mod( 'address', 'خراسان رضوی، سبزوار، میدان ال‌احمد، روبه‌روی امیرکبیر ۱۸، بوتیک نویان' ) ); ?> — برای مراجعهٔ حضوری، قبلش هماهنگ کن.</p>
 			</div>
 
+			<?php if ( noyan_show( 'contact_form' ) ) : ?>
 			<form class="contact-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" data-reveal>
 				<input type="hidden" name="action" value="noyan_contact">
 				<?php wp_nonce_field( 'noyan_contact', 'noyan_contact_nonce' ); ?>
@@ -74,6 +75,7 @@ $sent = isset( $_GET['sent'] ) ? sanitize_text_field( wp_unslash( $_GET['sent'] 
 				<button class="btn btn-dark btn-block" type="submit" style="margin-top:14px">ارسال پیام <?php echo noyan_icon( 'arrow-left', 16 ); // phpcs:ignore ?></button>
 				<p class="note" style="font-size:9.5px;text-align:center;margin-top:8px">اطلاعات تو فقط برای پاسخ‌گویی استفاده می‌شود.</p>
 			</form>
+			<?php endif; ?>
 		</div>
 	</div>
 </section>
@@ -95,6 +97,7 @@ while ( have_posts() ) :
 endwhile;
 ?>
 
+<?php if ( noyan_show( 'faq' ) ) : ?>
 <section class="section" id="faq">
 	<div class="container">
 		<div class="sec-head" data-reveal style="justify-content:center;text-align:center">
@@ -115,6 +118,7 @@ endwhile;
 		</div>
 	</div>
 </section>
+<?php endif; ?>
 
 <?php
 get_footer();

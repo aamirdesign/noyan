@@ -18,7 +18,9 @@
 
 <a class="skip-link screen-reader-text" href="#main">پرش به محتوا</a>
 
-<?php noyan_ticker(); ?>
+<?php if ( noyan_show( 'ticker' ) ) : ?>
+	<?php noyan_ticker(); ?>
+<?php endif; ?>
 
 <header class="site-head">
 	<div class="container head-inner">

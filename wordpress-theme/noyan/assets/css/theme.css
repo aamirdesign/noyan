@@ -862,6 +862,20 @@
 [data-theme="dark"] .woocommerce-error { color: var(--ink); }
 [data-theme="dark"] .contact-form .form-alert.ok { color: var(--brand); }
 
+/* ---------- Elementor full-width pages ---------- */
+.noyan-elementor-page,
+.noyan-elementor-content {
+  width: 100%;
+}
+.noyan-elementor-page .elementor-section.elementor-section-boxed > .elementor-container,
+.noyan-elementor-content .elementor-section.elementor-section-boxed > .elementor-container {
+  max-width: var(--container);
+}
+.noyan-elementor-page > .elementor,
+.noyan-elementor-content > .elementor {
+  width: 100%;
+}
+
 /* ---------- print ---------- */
 @media print {
   .site-head,

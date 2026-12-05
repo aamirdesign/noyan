@@ -54,6 +54,7 @@ function noyan_customize_register( $wp_customize ) {
 		'ticker'  => array( 'نوار اطلاعیه بالای سایت', 20, 'هر عبارت را با علامت | از هم جدا کنید.' ),
 		'hero'    => array( 'بخش هیرو (صفحهٔ اصلی)', 30, 'تیتر، متن، تصاویر و کارت محصول شناور.' ),
 		'story'   => array( 'استوری‌ها', 40, 'سه تصویر استوری و ویدیوی کوتاه.' ),
+		'sections' => array( 'نمایش بخش‌ها و صفحهٔ اصلی', 45, 'هر بخش را روشن یا خاموش کنید و مشخص کنید محتوای برگه (المنتور/گوتنبرگ) کجا نمایش داده شود.' ),
 		'home'    => array( 'بخش‌های صفحهٔ اصلی', 50, 'دسته‌بندی‌ها، محصولات، بنر، لوک‌بوک، نظرات و فروشگاه حضوری.' ),
 		'labels'  => array( 'متن‌های عمومی', 55, 'برچسب‌های کارت محصول، فروشگاه، محصول و ستون‌های فوتر.' ),
 		'contact' => array( 'صفحهٔ تماس', 60, 'تیتر و متن‌های صفحهٔ تماس.' ),
@@ -146,6 +147,53 @@ function noyan_customize_register( $wp_customize ) {
 		array( 'story_modal_sub', 'زیرمتن پایین استوری', 'text', 'خاص‌ترینا اینجاست' ),
 		array( 'story_modal_cta_text', 'دکمهٔ استوری', 'text', 'مشاهده کالکشن' ),
 		array( 'story_modal_cta_url', 'لینک دکمهٔ استوری', 'url', '' ),
+	);
+
+	/* ---------------------------------------------------------------
+	 * Section visibility and home mode
+	 * --------------------------------------------------------------- */
+	$fields['sections'] = array(
+		array(
+			'home_mode',
+			'حالت صفحهٔ اصلی',
+			'select',
+			'sections',
+			'اگر صفحهٔ خانه را با المنتور ساخته‌اید و می‌خواهید همان دیده شود، «فقط محتوای برگه» را انتخاب کنید. برای ترکیب بخش‌های قالب با محتوای المنتور، «هر دو» را بزنید. نکته: اگر قالب صفحه در المنتور روی «Elementor Canvas» باشد، هدر و فوتر قالب نمایش داده نمی‌شود؛ برای استفاده از هدر/فوتر نویان، قالب صفحه را «پیش‌فرض» یا «تمام‌عرض (المنتور)» بگذارید.',
+			array(
+				'sections' => 'فقط بخش‌های آمادهٔ قالب',
+				'content'  => 'فقط محتوای برگه (المنتور / گوتنبرگ)',
+				'both'     => 'هر دو (بخش‌های قالب + محتوای برگه)',
+			),
+		),
+		array(
+			'content_position',
+			'محل محتوای برگه (در حالت «هر دو»)',
+			'select',
+			'end',
+			'',
+			array(
+				'top'            => 'بالای صفحه',
+				'after_hero'     => 'بعد از هیرو',
+				'after_products' => 'بعد از محصولات',
+				'after_promo'    => 'بعد از بنر کالکشن',
+				'after_lookbook' => 'بعد از لوک‌بوک',
+				'end'            => 'انتهای صفحه',
+			),
+		),
+		array( 'show_ticker', 'نوار اطلاعیهٔ بالای سایت', 'checkbox', true ),
+		array( 'show_hero', 'بخش هیرو', 'checkbox', true ),
+		array( 'show_stories', 'استوری‌ها (نوار استوری، دکمه و مودال)', 'checkbox', true ),
+		array( 'show_categories', 'دسته‌بندی‌ها', 'checkbox', true ),
+		array( 'show_new_products', 'محصولات تازه', 'checkbox', true ),
+		array( 'show_best_products', 'پرفروش‌ترین‌ها', 'checkbox', true ),
+		array( 'show_promo', 'بنر کالکشن', 'checkbox', true ),
+		array( 'show_lookbook', 'لوک‌بوک و هات‌اسپات', 'checkbox', true ),
+		array( 'show_reviews', 'نظرات مشتریان', 'checkbox', true ),
+		array( 'show_store', 'فروشگاه حضوری', 'checkbox', true ),
+		array( 'show_home_content', 'محتوای برگه (المنتور / گوتنبرگ)', 'checkbox', true ),
+		array( 'show_newsletter', 'خبرنامهٔ فوتر', 'checkbox', true ),
+		array( 'show_faq', 'سوالات متداول صفحهٔ تماس', 'checkbox', true ),
+		array( 'show_contact_form', 'فرم تماس', 'checkbox', true ),
 	);
 
 	/* ---------------------------------------------------------------

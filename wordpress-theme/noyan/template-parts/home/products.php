@@ -8,24 +8,32 @@
 $new_products  = function_exists( 'noyan_get_products' ) ? noyan_get_products( absint( noyan_mod( 'new_limit', 8 ) ), 'date' ) : array();
 $best_products = function_exists( 'noyan_get_products' ) ? noyan_get_products( absint( noyan_mod( 'best_limit', 8 ) ), 'popularity' ) : array();
 
-$sections = array(
-	array(
+$show_new  = noyan_show( 'new_products' );
+$show_best = noyan_show( 'best_products' );
+
+$sections = array();
+
+if ( $show_new ) {
+	$sections[] = array(
 		'eyebrow' => noyan_mod( 'new_eyebrow', 'کالکشن پاییز ۱۴۰۵' ),
 		'title'   => noyan_mod( 'new_title', 'تازه رسیده‌ها' ),
 		'more'    => noyan_mod( 'new_more_text', 'مشاهده همه' ),
 		'products'=> $new_products,
 		'nav'     => 'featured',
 		'data'    => 'data-featured',
-	),
-	array(
+	);
+}
+
+if ( $show_best ) {
+	$sections[] = array(
 		'eyebrow' => noyan_mod( 'best_eyebrow', 'انتخاب نویان' ),
 		'title'   => noyan_mod( 'best_title', 'پرفروش‌ترین‌ها' ),
 		'more'    => 'مشاهده همه',
 		'products'=> $best_products,
 		'nav'     => 'picks',
 		'data'    => 'data-picks',
-	),
-);
+	);
+}
 ?>
 <?php foreach ( $sections as $section ) : ?>
 	<section class="section">

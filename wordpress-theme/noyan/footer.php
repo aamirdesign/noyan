@@ -8,7 +8,9 @@
 </main>
 
 <?php
-noyan_story_modal();
+if ( noyan_show( 'stories' ) ) {
+	noyan_story_modal();
+}
 noyan_mobile_menu();
 noyan_search_modal();
 noyan_cart_drawer();
@@ -36,6 +38,7 @@ noyan_cart_drawer();
 				<p><?php echo esc_html( noyan_mod( 'footer_about', 'بوتیک استریت‌ویر مردانهٔ نویان؛ انتخابی برای آن‌هایی که لباس را بخشی از لحن خودشان می‌دانند. خاص‌ترینا اینجاست.' ) ); ?></p>
 				<?php echo noyan_social_links(); // phpcs:ignore ?>
 
+				<?php if ( noyan_show( 'newsletter' ) ) : ?>
 				<div class="newsletter">
 					<label for="nlEmail"><?php echo esc_html( noyan_mod( 'newsletter_title', 'از دراپ‌های بعدی باخبر شو' ) ); ?></label>
 					<form class="nl-form" data-newsletter>
@@ -44,6 +47,7 @@ noyan_cart_drawer();
 					</form>
 					<small><?php echo esc_html( noyan_mod( 'newsletter_note', 'هفته‌ای یک ایمیل، فقط چیزهای مهم.' ) ); ?></small>
 				</div>
+				<?php endif; ?>
 			</div>
 
 			<div>

@@ -31,6 +31,7 @@ $stories = array(
 ?>
 <section class="hero">
 	<div class="container">
+		<?php if ( noyan_show( 'stories' ) ) : ?>
 		<div class="story-bar" data-reveal>
 			<div class="story-orbs">
 				<?php foreach ( $stories as $i => $story ) : ?>
@@ -48,6 +49,7 @@ $stories = array(
 			</div>
 			<span class="story-hint"><?php echo esc_html( noyan_mod( 'story_hint', 'برای دیدن بزن' ) ); ?></span>
 		</div>
+		<?php endif; ?>
 
 		<div class="hero-card">
 			<span class="hero-watermark" aria-hidden="true"><?php echo esc_html( noyan_mod( 'hero_watermark', 'NOYAN' ) ); ?></span>
@@ -57,7 +59,9 @@ $stories = array(
 				<p class="hero-sub"><?php echo esc_html( noyan_mod( 'hero_sub', 'بوتیک استریت‌ویر مردانهٔ نویان؛ هودی، سویشرت و تی‌شرت‌های اورسایز با پارچهٔ سنگین و دوخت تمیز. برای آن‌هایی که لباس را بخشی از لحن خودشان می‌دانند.' ) ); ?></p>
 				<div class="hero-actions">
 					<a class="btn btn-lime" href="<?php echo esc_url( $btn_url ); ?>"><?php echo esc_html( noyan_mod( 'hero_btn_text', 'دیدن کالکشن' ) ); ?> <?php echo noyan_icon( 'arrow-left' ); // phpcs:ignore ?></a>
+					<?php if ( noyan_show( 'stories' ) ) : ?>
 					<button class="btn btn-outline-light" type="button" data-open-story><?php echo esc_html( noyan_mod( 'hero_btn2_text', 'یه نگاه به بوتیک' ) ); ?> <?php echo noyan_icon( 'play' ); // phpcs:ignore ?></button>
+					<?php endif; ?>
 				</div>
 				<ul class="hero-proof">
 					<?php for ( $i = 1; $i <= 3; $i++ ) : ?>
