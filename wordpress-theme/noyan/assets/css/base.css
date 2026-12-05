@@ -2971,13 +2971,20 @@ input[type="radio"] { accent-color: var(--green); width: 15px; height: 15px; }
 }
 .story-orb:hover { transform: scale(1.04) rotate(-2deg); }
 .story-orbs {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(var(--story-count, 8), minmax(0, 1fr));
   align-items: center;
-  gap: 10px;
-  flex: none;
+  justify-items: center;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
   padding-bottom: 18px;
 }
-.story-orbs .story-orb { width: 68px; height: 68px; }
+.story-orbs .story-orb {
+  width: min(88px, 100%);
+  height: auto;
+  aspect-ratio: 1;
+}
 .story-orbs .story-orb::after {
   content: attr(data-label);
   position: absolute;
@@ -3011,17 +3018,19 @@ input[type="radio"] { accent-color: var(--green); width: 15px; height: 15px; }
   color: #fff;
 }
 .story-play svg { filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.55)); }
-.story-copy { display: flex; flex-direction: column; gap: 2px; }
-.story-copy b { font-size: 13.5px; font-weight: 800; }
-.story-copy span { font-size: 11px; color: var(--muted); }
+.story-copy { display: flex; flex-direction: column; gap: 2px; flex: none; }
+.story-copy b { font-size: 13.5px; font-weight: 800; white-space: nowrap; }
+.story-copy span { font-size: 11px; color: var(--muted); white-space: nowrap; }
 .story-hint {
   margin-inline-start: auto;
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  flex: none;
   font-size: 10.5px;
   font-weight: 600;
   color: var(--muted);
+  white-space: nowrap;
 }
 .story-hint::before {
   content: "";
@@ -3665,10 +3674,22 @@ input[type="radio"] { accent-color: var(--green); width: 15px; height: 15px; }
   .site-head .icon-btn { width: 36px; height: 36px; }
   .site-head .head-tools { gap: 6px; }
   .site-head .theme-btn { display: none; }
-  .story-bar { margin-bottom: 12px; gap: 11px; }
+  .story-bar { margin-bottom: 12px; gap: 10px; flex-wrap: wrap; }
+  .story-copy { flex: 1 1 auto; }
   .story-orb { width: 70px; height: 70px; }
-  .story-orbs { gap: 8px; padding-bottom: 16px; }
-  .story-orbs .story-orb { width: 58px; height: 58px; }
+  .story-orbs {
+    order: 3;
+    flex: 1 0 100%;
+    display: flex;
+    justify-content: flex-start;
+    gap: 13px;
+    overflow-x: auto;
+    padding: 2px 2px 16px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .story-orbs::-webkit-scrollbar { display: none; }
+  .story-orbs .story-orb { width: 64px; height: 64px; aspect-ratio: auto; flex: 0 0 64px; }
   .story-orbs .story-orb::after { font-size: 8px; top: calc(100% + 4px); }
   .story-copy b { font-size: 12px; }
   .story-copy span { font-size: 10px; max-width: 120px; }
@@ -3722,7 +3743,7 @@ input[type="radio"] { accent-color: var(--green); width: 15px; height: 15px; }
   .hero-stamp { display: none; }
   .story-copy span { display: none; }
   .story-orb { width: 62px; height: 62px; }
-  .story-orbs .story-orb { width: 54px; height: 54px; }
+  .story-orbs .story-orb { width: 54px; height: 54px; flex-basis: 54px; }
 }
 
 /* ---------- beige drop promo ---------- */

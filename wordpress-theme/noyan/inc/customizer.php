@@ -135,19 +135,41 @@ function noyan_customize_register( $wp_customize ) {
 	/* ---------------------------------------------------------------
 	 * Story
 	 * --------------------------------------------------------------- */
+	$story_defaults = noyan_story_defaults();
+
 	$fields['story'] = array(
-		array( 'story_1_img', 'تصویر استوری ۱', 'image', noyan_img( 'story.jpg' ) ),
-		array( 'story_2_img', 'تصویر استوری ۲', 'image', noyan_img( 'story-2.jpg' ) ),
-		array( 'story_3_img', 'تصویر استوری ۳', 'image', noyan_img( 'p7.jpg' ) ),
-		array( 'story_video', 'ویدیوی استوری', 'url', NOYAN_URI . '/assets/video/story.webm' ),
-		array( 'story_heading', 'تیتر استوری‌ها', 'text', 'استوری‌های نویان' ),
-		array( 'story_sub', 'زیرمتن استوری‌ها', 'text', 'سه روایت کوتاه از بوتیک' ),
-		array( 'story_hint', 'راهنمای استوری', 'text', 'برای دیدن بزن' ),
-		array( 'story_modal_title', 'تیتر پایین استوری', 'text', 'کالکشن پاییز ۱۴۰۵' ),
-		array( 'story_modal_sub', 'زیرمتن پایین استوری', 'text', 'خاص‌ترینا اینجاست' ),
-		array( 'story_modal_cta_text', 'دکمهٔ استوری', 'text', 'مشاهده کالکشن' ),
-		array( 'story_modal_cta_url', 'لینک دکمهٔ استوری', 'url', '' ),
+		array(
+			'story_count',
+			'تعداد استوری‌های نوار',
+			'select',
+			'8',
+			'تعداد بیشتری انتخاب کنید تا نوار استوری کامل پر شود. تصویر و برچسب هر شماره را پایین‌تر می‌توانید عوض کنید.',
+			array(
+				'3'  => '۳ استوری',
+				'4'  => '۴ استوری',
+				'5'  => '۵ استوری',
+				'6'  => '۶ استوری',
+				'7'  => '۷ استوری',
+				'8'  => '۸ استوری',
+				'9'  => '۹ استوری',
+				'10' => '۱۰ استوری',
+			),
+		),
 	);
+
+	foreach ( $story_defaults as $i => $story ) {
+		$fields['story'][] = array( 'story_' . $i . '_img', 'تصویر استوری ' . noyan_fa_num( $i ), 'image', $story['image'] );
+		$fields['story'][] = array( 'story_' . $i . '_label', 'برچسب استوری ' . noyan_fa_num( $i ), 'text', $story['label'] );
+	}
+
+	$fields['story'][] = array( 'story_video', 'ویدیوی استوری', 'url', NOYAN_URI . '/assets/video/story.webm' );
+	$fields['story'][] = array( 'story_heading', 'تیتر استوری‌ها', 'text', 'استوری‌های نویان' );
+	$fields['story'][] = array( 'story_sub', 'زیرمتن استوری‌ها', 'text', 'روایت‌های کوتاه از بوتیک' );
+	$fields['story'][] = array( 'story_hint', 'راهنمای استوری', 'text', 'برای دیدن بزن' );
+	$fields['story'][] = array( 'story_modal_title', 'تیتر پایین استوری', 'text', 'کالکشن پاییز ۱۴۰۵' );
+	$fields['story'][] = array( 'story_modal_sub', 'زیرمتن پایین استوری', 'text', 'خاص‌ترینا اینجاست' );
+	$fields['story'][] = array( 'story_modal_cta_text', 'دکمهٔ استوری', 'text', 'مشاهده کالکشن' );
+	$fields['story'][] = array( 'story_modal_cta_url', 'لینک دکمهٔ استوری', 'url', '' );
 
 	/* ---------------------------------------------------------------
 	 * Section visibility and home mode

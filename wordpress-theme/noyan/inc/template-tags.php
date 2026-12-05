@@ -292,28 +292,88 @@ function noyan_contact_cards() {
 }
 
 /**
+ * Default story images and labels.
+ *
+ * @return array
+ */
+function noyan_story_defaults() {
+	$defaults = array(
+		1  => array( 'image' => 'story.jpg', 'label' => 'ویدیو' ),
+		2  => array( 'image' => 'story-2.jpg', 'label' => 'پاییز' ),
+		3  => array( 'image' => 'p7.jpg', 'label' => 'استایل' ),
+		4  => array( 'image' => 'p1.jpg', 'label' => 'جدید' ),
+		5  => array( 'image' => 'p3.jpg', 'label' => 'کالکشن' ),
+		6  => array( 'image' => 'p5.jpg', 'label' => 'پرفروش' ),
+		7  => array( 'image' => 'drop-1.jpg', 'label' => 'دراپ' ),
+		8  => array( 'image' => 'look.jpg', 'label' => 'لوک' ),
+		9  => array( 'image' => 'p2.jpg', 'label' => 'ویژه' ),
+		10 => array( 'image' => 'p4.jpg', 'label' => 'استایل' ),
+	);
+
+	foreach ( $defaults as $i => $story ) {
+		$defaults[ $i ]['image'] = noyan_img( $story['image'] );
+	}
+
+	return $defaults;
+}
+
+/**
+ * Stories shown above the hero.
+ *
+ * The number is controlled in Customizer → استوری‌ها and every
+ * image and label can be replaced there.
+ *
+ * @return array
+ */
+function noyan_get_stories() {
+	$count    = max( 1, min( 10, absint( noyan_mod( 'story_count', 8 ) ) ) );
+	$defaults = noyan_story_defaults();
+	$stories  = array();
+
+	for ( $i = 1; $i <= $count; $i++ ) {
+		$default = isset( $defaults[ $i ] ) ? $defaults[ $i ] : array( 'image' => '', 'label' => '' );
+		$image   = noyan_mod( 'story_' . $i . '_img', $default['image'] );
+
+		if ( '' === trim( (string) $image ) ) {
+			continue;
+		}
+
+		$stories[] = array(
+			'image' => $image,
+			'label' => noyan_mod( 'story_' . $i . '_label', $default['label'] ),
+		);
+	}
+
+	return $stories;
+}
+
+/**
  * Story viewer markup.
  */
 function noyan_story_modal() {
-	$images = array(
-		noyan_mod( 'story_1_img', noyan_img( 'story.jpg' ) ),
-		noyan_mod( 'story_2_img', noyan_img( 'story-2.jpg' ) ),
-		noyan_mod( 'story_3_img', noyan_img( 'p7.jpg' ) ),
-	);
+	$items  = noyan_get_stories();
 	$video  = noyan_mod( 'story_video', NOYAN_URI . '/assets/video/story.webm' );
 	$title  = noyan_mod( 'story_modal_title', 'کالکشن پاییز ۱۴۰۵' );
 	$sub    = noyan_mod( 'story_modal_sub', 'خاص‌ترینا اینجاست' );
 	$cta    = noyan_mod( 'story_modal_cta_text', 'مشاهده کالکشن' );
 	$cta_u  = noyan_mod( 'story_modal_cta_url', '' );
 	$cta_u  = $cta_u ? $cta_u : noyan_shop_url();
+
+	if ( ! $items ) {
+		return;
+	}
 	?>
 	<div class="story-modal" data-story-modal aria-hidden="true">
 		<div class="story-shell" role="dialog" aria-modal="true" aria-label="استوری نویان">
-			<div class="story-progress" aria-hidden="true"><i class="active"></i><i></i><i></i></div>
+			<div class="story-progress" aria-hidden="true">
+				<?php foreach ( $items as $i => $item ) : ?>
+					<i class="<?php echo 0 === $i ? 'active' : ''; ?>"></i>
+				<?php endforeach; ?>
+			</div>
 			<video class="story-video" data-story-video src="<?php echo esc_url( $video ); ?>" playsinline muted loop preload="metadata" hidden></video>
 			<div class="story-slides" data-story-slides>
-				<?php foreach ( $images as $i => $image ) : ?>
-					<figure class="<?php echo 0 === $i ? 'active' : ''; ?>"><img src="<?php echo esc_url( $image ); ?>" alt="بوتیک نویان"></figure>
+				<?php foreach ( $items as $i => $item ) : ?>
+					<figure class="<?php echo 0 === $i ? 'active' : ''; ?>"><img src="<?php echo esc_url( $item['image'] ); ?>" alt="<?php echo esc_attr( 'استوری ' . $item['label'] ); ?>"></figure>
 				<?php endforeach; ?>
 			</div>
 			<div class="story-top">

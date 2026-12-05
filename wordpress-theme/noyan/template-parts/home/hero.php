@@ -23,20 +23,16 @@ $btn_url  = $btn_url ? $btn_url : noyan_shop_url();
 $promo_url = noyan_mod( 'hero_promo_cta_url', '' );
 $promo_url = $promo_url ? $promo_url : noyan_shop_url();
 
-$stories = array(
-	array( noyan_mod( 'story_1_img', noyan_img( 'story.jpg' ) ), 'ویدیو' ),
-	array( noyan_mod( 'story_2_img', noyan_img( 'story-2.jpg' ) ), 'پاییز' ),
-	array( noyan_mod( 'story_3_img', noyan_img( 'p7.jpg' ) ), 'استایل' ),
-);
+$stories = noyan_show( 'stories' ) ? noyan_get_stories() : array();
 ?>
 <section class="hero">
 	<div class="container">
-		<?php if ( noyan_show( 'stories' ) ) : ?>
+		<?php if ( $stories ) : ?>
 		<div class="story-bar" data-reveal>
-			<div class="story-orbs">
+			<div class="story-orbs" style="--story-count:<?php echo esc_attr( count( $stories ) ); ?>">
 				<?php foreach ( $stories as $i => $story ) : ?>
-					<button class="story-orb" type="button" data-open-story data-story-index="<?php echo esc_attr( $i ); ?>" data-label="<?php echo esc_attr( $story[1] ); ?>" aria-label="استوری <?php echo esc_attr( $story[1] ); ?>">
-						<span class="story-ring"><img src="<?php echo esc_url( $story[0] ); ?>" alt="بوتیک نویان" width="160" height="160"></span>
+					<button class="story-orb" type="button" data-open-story data-story-index="<?php echo esc_attr( $i ); ?>" data-label="<?php echo esc_attr( $story['label'] ); ?>" aria-label="استوری <?php echo esc_attr( $story['label'] ); ?>">
+						<span class="story-ring"><img src="<?php echo esc_url( $story['image'] ); ?>" alt="بوتیک نویان" width="160" height="160"></span>
 						<?php if ( 0 === $i ) : ?>
 							<span class="story-play"><?php echo noyan_icon( 'play', 22 ); // phpcs:ignore ?></span>
 						<?php endif; ?>
@@ -59,7 +55,7 @@ $stories = array(
 				<p class="hero-sub"><?php echo esc_html( noyan_mod( 'hero_sub', 'بوتیک استریت‌ویر مردانهٔ نویان؛ هودی، سویشرت و تی‌شرت‌های اورسایز با پارچهٔ سنگین و دوخت تمیز. برای آن‌هایی که لباس را بخشی از لحن خودشان می‌دانند.' ) ); ?></p>
 				<div class="hero-actions">
 					<a class="btn btn-lime" href="<?php echo esc_url( $btn_url ); ?>"><?php echo esc_html( noyan_mod( 'hero_btn_text', 'دیدن کالکشن' ) ); ?> <?php echo noyan_icon( 'arrow-left' ); // phpcs:ignore ?></a>
-					<?php if ( noyan_show( 'stories' ) ) : ?>
+					<?php if ( $stories ) : ?>
 					<button class="btn btn-outline-light" type="button" data-open-story><?php echo esc_html( noyan_mod( 'hero_btn2_text', 'یه نگاه به بوتیک' ) ); ?> <?php echo noyan_icon( 'play' ); // phpcs:ignore ?></button>
 					<?php endif; ?>
 				</div>
