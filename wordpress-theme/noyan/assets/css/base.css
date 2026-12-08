@@ -451,8 +451,8 @@ svg { flex: none; }
   letter-spacing: -0.025em;
 }
 .hero-title .outline {
-  color: transparent;
-  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.78);
+  color: inherit;
+  -webkit-text-stroke: 0;
   display: inline-block;
 }
 .hero-sub {
@@ -3071,7 +3071,6 @@ input[type="radio"] { accent-color: var(--green); width: 15px; height: 15px; }
   box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.18);
 }
 .hero-title { color: #fff; margin-block: 18px 12px; }
-.hero-title .outline { -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.9); }
 .hero-sub { color: rgba(255, 255, 255, 0.84); }
 .hero-actions { margin-top: 26px; }
 .hero-actions .btn-lime { background: var(--mint); color: var(--deep); }
