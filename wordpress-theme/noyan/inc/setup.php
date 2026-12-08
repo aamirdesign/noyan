@@ -176,7 +176,7 @@ add_action( 'admin_init', 'noyan_maybe_setup' );
  * still add any badge back from the customizer afterwards.
  */
 function noyan_clean_retired_payment_badges() {
-	if ( get_option( 'noyan_payment_badges_version' ) === NOYAN_VERSION ) {
+	if ( get_option( 'noyan_payment_badges_version' ) === '1' ) {
 		return;
 	}
 
@@ -200,7 +200,7 @@ function noyan_clean_retired_payment_badges() {
 		}
 	}
 
-	update_option( 'noyan_payment_badges_version', NOYAN_VERSION );
+	update_option( 'noyan_payment_badges_version', '1' );
 }
 add_action( 'admin_init', 'noyan_clean_retired_payment_badges' );
 
