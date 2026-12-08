@@ -170,6 +170,41 @@ function noyan_maybe_setup() {
 add_action( 'admin_init', 'noyan_maybe_setup' );
 
 /**
+ * Remove retired payment badges (Shetab / cash on delivery) from the footer.
+ *
+ * Only touches the saved value once per theme version, so the shop owner can
+ * still add any badge back from the customizer afterwards.
+ */
+function noyan_clean_retired_payment_badges() {
+	if ( get_option( 'noyan_payment_badges_version' ) === NOYAN_VERSION ) {
+		return;
+	}
+
+	$raw = (string) get_theme_mod( 'noyan_payment_badges', '' );
+
+	if ( '' !== $raw ) {
+		$retired = array( 'شتاب', 'پرداخت در محل', 'پرداخت درمحل' );
+		$parts   = array_filter( array_map( 'trim', preg_split( '/[،,]/u', $raw ) ) );
+		$kept    = array();
+
+		foreach ( $parts as $badge ) {
+			if ( ! in_array( $badge, $retired, true ) ) {
+				$kept[] = $badge;
+			}
+		}
+
+		if ( $kept ) {
+			set_theme_mod( 'noyan_payment_badges', implode( '، ', $kept ) );
+		} else {
+			remove_theme_mod( 'noyan_payment_badges' );
+		}
+	}
+
+	update_option( 'noyan_payment_badges_version', NOYAN_VERSION );
+}
+add_action( 'admin_init', 'noyan_clean_retired_payment_badges' );
+
+/**
  * Create the default product categories.
  */
 function noyan_create_categories() {

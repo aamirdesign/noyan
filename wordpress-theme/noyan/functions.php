@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'NOYAN_VERSION', '1.4.0' );
+define( 'NOYAN_VERSION', '1.5.0' );
 define( 'NOYAN_DIR', get_template_directory() );
 define( 'NOYAN_URI', get_template_directory_uri() );
 
@@ -466,3 +466,4 @@ require_once NOYAN_DIR . '/inc/setup.php';
 require_once NOYAN_DIR . '/inc/woocommerce.php';
 require_once NOYAN_DIR . '/inc/variations.php';
 require_once NOYAN_DIR . '/inc/contact.php';
+require_once NOYAN_DIR . '/inc/checkout.php';

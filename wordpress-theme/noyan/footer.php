@@ -114,7 +114,7 @@ noyan_cart_drawer();
 
 			<div class="pay-badges">
 				<?php
-				$badges = noyan_mod( 'payment_badges', 'زرین‌پال، شتاب، پرداخت در محل' );
+				$badges = noyan_mod( 'payment_badges', 'زرین‌پال' );
 				foreach ( preg_split( '/[،,]/u', $badges ) as $badge ) {
 					$badge = trim( $badge );
 					if ( $badge ) {
