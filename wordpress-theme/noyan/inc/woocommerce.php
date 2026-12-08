@@ -93,6 +93,321 @@ function noyan_get_products( $limit = 8, $orderby = 'date' ) {
 }
 
 /**
+ * Product IDs marked for one of the home page rails.
+ *
+ * @param string $rail new|best.
+ * @return int[]
+ */
+function noyan_home_rail_ids( $rail ) {
+	$rail = 'best' === $rail ? 'best' : 'new';
+	$key  = '_noyan_home_' . $rail;
+
+	$ids = get_posts( array(
+		'post_type'              => 'product',
+		'post_status'            => 'publish',
+		'fields'                 => 'ids',
+		'posts_per_page'         => -1,
+		'no_found_rows'          => true,
+		'update_post_meta_cache' => false,
+		'update_post_term_cache' => false,
+		'meta_query'             => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+			array(
+				'key'     => $key,
+				'value'   => '1',
+				'compare' => '=',
+			),
+		),
+	) );
+
+	return array_map( 'absint', (array) $ids );
+}
+
+/**
+ * Sort products by number of sales, highest first.
+ *
+ * @param array $products Product objects.
+ * @return array
+ */
+function noyan_sort_products_by_sales( $products ) {
+	usort( $products, static function ( $a, $b ) {
+		return (int) $b->get_total_sales() <=> (int) $a->get_total_sales();
+	} );
+
+	return $products;
+}
+
+/**
+ * Products for one of the home rails.
+ *
+ * When the shop owner marks products for a rail, only those products are
+ * used. Otherwise the rail falls back to the automatic query: newest
+ * products for "new", and products with at least one sale (or featured
+ * products when nothing has sold yet) for "best". That keeps a freshly
+ * uploaded product out of the best-seller rail until it actually sells.
+ * Products marked as "best" are removed from the automatic "new" rail and
+ * products marked as "new" are removed from the automatic "best" rail.
+ *
+ * @param string $rail  new|best.
+ * @param int    $limit Number of products.
+ * @return array
+ */
+function noyan_home_rail_products( $rail, $limit = 8 ) {
+	if ( ! function_exists( 'wc_get_products' ) ) {
+		return array();
+	}
+
+	$limit = max( 1, (int) $limit );
+	$rail  = 'best' === $rail ? 'best' : 'new';
+	$ids   = noyan_home_rail_ids( $rail );
+
+	if ( $ids ) {
+		$args = array(
+			'status'  => 'publish',
+			'include' => $ids,
+			'limit'   => $limit,
+			'order'   => 'DESC',
+			'orderby' => 'best' === $rail ? 'popularity' : 'date',
+		);
+
+		$products = wc_get_products( $args );
+
+		if ( is_array( $products ) && 'best' === $rail ) {
+			$products = noyan_sort_products_by_sales( $products );
+		}
+
+		return is_array( $products ) ? $products : array();
+	}
+
+	if ( 'best' === $rail ) {
+		$new_ids = noyan_home_rail_ids( 'new' );
+
+		/*
+		 * A "best seller" must actually have a sale. Without this check every
+		 * brand-new product (total_sales = 0) would show up in both rails.
+		 */
+		$pool = noyan_get_products( max( $limit * 5, 20 ), 'popularity' );
+		$sold = array();
+
+		foreach ( $pool as $product ) {
+			$id = $product->get_id();
+
+			if ( in_array( $id, $new_ids, true ) ) {
+				continue;
+			}
+
+			if ( (int) $product->get_total_sales() > 0 ) {
+				$sold[] = $product;
+			}
+		}
+
+		$picked = array_slice( noyan_sort_products_by_sales( $sold ), 0, $limit );
+
+		if ( $picked ) {
+			return $picked;
+		}
+
+		/* No sales yet: fall back to products the owner marked as featured. */
+		$featured = noyan_get_products( max( $limit * 5, 20 ), 'featured' );
+
+		foreach ( $featured as $product ) {
+			$id = $product->get_id();
+
+			if ( in_array( $id, $new_ids, true ) ) {
+				continue;
+			}
+
+			$picked[] = $product;
+
+			if ( count( $picked ) >= $limit ) {
+				break;
+			}
+		}
+
+		return $picked;
+	}
+
+	$args = array(
+		'status'  => 'publish',
+		'limit'   => $limit,
+		'orderby' => 'date',
+		'order'   => 'DESC',
+	);
+
+	$best_ids = noyan_home_rail_ids( 'best' );
+
+	if ( $best_ids ) {
+		$args['exclude'] = $best_ids;
+	}
+
+	$products = wc_get_products( $args );
+
+	// If every product is marked as "best", keep the rail populated.
+	if ( empty( $products ) && $best_ids ) {
+		$products = wc_get_products( array(
+			'status'  => 'publish',
+			'limit'   => $limit,
+			'orderby' => 'date',
+			'order'   => 'DESC',
+		) );
+	}
+
+	return is_array( $products ) ? $products : array();
+}
+
+/**
+ * Meta box: choose where a product appears on the home page.
+ */
+function noyan_add_product_home_meta_box() {
+	add_meta_box(
+		'noyan_home_rail',
+		'نمایش در صفحهٔ اصلی',
+		'noyan_product_home_meta_box',
+		'product',
+		'side',
+		'high'
+	);
+}
+add_action( 'add_meta_boxes_product', 'noyan_add_product_home_meta_box' );
+
+/**
+ * Render the home rail meta box.
+ *
+ * @param WP_Post $post Product.
+ */
+function noyan_product_home_meta_box( $post ) {
+	wp_nonce_field( 'noyan_home_rail', 'noyan_home_rail_nonce' );
+	$is_new  = '1' === get_post_meta( $post->ID, '_noyan_home_new', true );
+	$is_best = '1' === get_post_meta( $post->ID, '_noyan_home_best', true );
+	?>
+	<p style="margin-top:0;color:#646970;font-size:12px;line-height:1.8">
+		هر محصول را در بخش دلخواه علامت بزنید. اگر هیچ محصولی علامت نخورد، بخش‌ها خودکار (جدیدترین و پرفروش‌ترین) پر می‌شوند و محصولات «پرفروش» از «تازه‌ها» حذف می‌شوند.
+	</p>
+	<p>
+		<label>
+			<input type="checkbox" name="noyan_home_new" value="1" <?php checked( $is_new ); ?> />
+			تازه رسیده‌ها
+		</label>
+	</p>
+	<p>
+		<label>
+			<input type="checkbox" name="noyan_home_best" value="1" <?php checked( $is_best ); ?> />
+			پرفروش‌ترین‌ها
+		</label>
+	</p>
+	<?php
+}
+
+/**
+ * Save the home rail meta box.
+ *
+ * @param int $post_id Product ID.
+ */
+function noyan_save_product_home_meta_box( $post_id ) {
+	if ( ! isset( $_POST['noyan_home_rail_nonce'] ) ) {
+		return;
+	}
+
+	$nonce = sanitize_key( wp_unslash( $_POST['noyan_home_rail_nonce'] ) );
+
+	if ( ! wp_verify_nonce( $nonce, 'noyan_home_rail' ) ) {
+		return;
+	}
+
+	if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
+		return;
+	}
+
+	if ( ! current_user_can( 'edit_post', $post_id ) ) {
+		return;
+	}
+
+	update_post_meta( $post_id, '_noyan_home_new', isset( $_POST['noyan_home_new'] ) ? '1' : '' );
+	update_post_meta( $post_id, '_noyan_home_best', isset( $_POST['noyan_home_best'] ) ? '1' : '' );
+}
+add_action( 'save_post_product', 'noyan_save_product_home_meta_box' );
+
+/**
+ * Add a home-page column to the products list.
+ *
+ * @param array $columns Columns.
+ * @return array
+ */
+function noyan_product_home_columns( $columns ) {
+	$new   = array();
+	$added = false;
+
+	foreach ( $columns as $key => $label ) {
+		if ( 'noyan_home_rail' === $key ) {
+			continue;
+		}
+
+		$new[ $key ] = $label;
+
+		if ( 'name' === $key ) {
+			$new['noyan_home_rail'] = 'صفحهٔ اصلی';
+			$added                  = true;
+		}
+	}
+
+	if ( ! $added ) {
+		$new['noyan_home_rail'] = 'صفحهٔ اصلی';
+	}
+
+	return $new;
+}
+add_filter( 'manage_product_posts_columns', 'noyan_product_home_columns', 20 );
+
+/**
+ * Render the home-page column.
+ *
+ * @param string $column  Column key.
+ * @param int    $post_id Product ID.
+ */
+function noyan_product_home_column_content( $column, $post_id ) {
+	if ( 'noyan_home_rail' !== $column ) {
+		return;
+	}
+
+	$badges = array();
+
+	if ( '1' === get_post_meta( $post_id, '_noyan_home_new', true ) ) {
+		$badges[] = '<span style="display:inline-block;padding:2px 8px;border-radius:999px;background:#e6f4ee;color:#006b4f;font-size:11px;white-space:nowrap">تازه</span>';
+	}
+
+	if ( '1' === get_post_meta( $post_id, '_noyan_home_best', true ) ) {
+		$badges[] = '<span style="display:inline-block;padding:2px 8px;border-radius:999px;background:#fdf1d8;color:#8a5a00;font-size:11px;white-space:nowrap">پرفروش</span>';
+	}
+
+	echo $badges ? wp_kses_post( implode( ' ', $badges ) ) : '—';
+}
+add_action( 'manage_product_posts_custom_column', 'noyan_product_home_column_content', 10, 2 );
+
+/**
+ * One-time hint on the products list until a product is marked.
+ */
+function noyan_home_rail_notice() {
+	$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+
+	if ( ! $screen || 'edit-product' !== $screen->id || ! current_user_can( 'edit_products' ) ) {
+		return;
+	}
+
+	if ( noyan_home_rail_ids( 'new' ) || noyan_home_rail_ids( 'best' ) ) {
+		return;
+	}
+	?>
+	<div class="notice notice-info">
+		<p>
+			<strong>تفکیک «تازه رسیده‌ها» و «پرفروش‌ترین‌ها»:</strong>
+			در ویرایش هر محصول، کادر «نمایش در صفحهٔ اصلی» را ببینید و محصول را در بخش دلخواه علامت بزنید.
+			اگر هیچ محصولی علامت نخورد، بخش‌ها خودکار پر می‌شوند.
+		</p>
+	</div>
+	<?php
+}
+add_action( 'admin_notices', 'noyan_home_rail_notice' );
+
+/**
  * Persian colour names to hex.
  *
  * @param string $name Colour name.

@@ -5,8 +5,13 @@
  * @package Noyan
  */
 
-$new_products  = function_exists( 'noyan_get_products' ) ? noyan_get_products( absint( noyan_mod( 'new_limit', 8 ) ), 'date' ) : array();
-$best_products = function_exists( 'noyan_get_products' ) ? noyan_get_products( absint( noyan_mod( 'best_limit', 8 ) ), 'popularity' ) : array();
+if ( function_exists( 'noyan_home_rail_products' ) ) {
+	$new_products  = noyan_home_rail_products( 'new', absint( noyan_mod( 'new_limit', 8 ) ) );
+	$best_products = noyan_home_rail_products( 'best', absint( noyan_mod( 'best_limit', 8 ) ) );
+} else {
+	$new_products  = function_exists( 'noyan_get_products' ) ? noyan_get_products( absint( noyan_mod( 'new_limit', 8 ) ), 'date' ) : array();
+	$best_products = function_exists( 'noyan_get_products' ) ? noyan_get_products( absint( noyan_mod( 'best_limit', 8 ) ), 'popularity' ) : array();
+}
 
 $show_new  = noyan_show( 'new_products' );
 $show_best = noyan_show( 'best_products' );
@@ -21,10 +26,12 @@ if ( $show_new ) {
 		'products'=> $new_products,
 		'nav'     => 'featured',
 		'data'    => 'data-featured',
+		'empty_title' => 'کالکشن به‌زودی',
+		'empty_text'  => 'هنوز محصولی به فروشگاه اضافه نشده است. از پنل وردپرس → محصولات، اولین محصول را اضافه کن.',
 	);
 }
 
-if ( $show_best ) {
+if ( $show_best && ( $best_products || current_user_can( 'edit_products' ) ) ) {
 	$sections[] = array(
 		'eyebrow' => noyan_mod( 'best_eyebrow', 'انتخاب نویان' ),
 		'title'   => noyan_mod( 'best_title', 'پرفروش‌ترین‌ها' ),
@@ -32,6 +39,8 @@ if ( $show_best ) {
 		'products'=> $best_products,
 		'nav'     => 'picks',
 		'data'    => 'data-picks',
+		'empty_title' => 'هنوز پرفروشی ثبت نشده',
+		'empty_text'  => 'این بخش خودکار از محصولاتی پر می‌شود که فروش داشته باشند. برای شروع، در ویرایش هر محصول تیک «پرفروش‌ترین‌ها» را بزن یا محصولی را «ویژه» کن.',
 	);
 }
 ?>
@@ -57,10 +66,10 @@ if ( $show_best ) {
 					<?php endforeach; ?>
 				<?php else : ?>
 					<div class="shop-empty" data-reveal>
-						<b>کالکشن به‌زودی</b>
-						<p>هنوز محصولی به فروشگاه اضافه نشده است. از پنل وردپرس → محصولات، اولین محصول را اضافه کن.</p>
+						<b><?php echo esc_html( $section['empty_title'] ); ?></b>
+						<p><?php echo esc_html( $section['empty_text'] ); ?></p>
 						<?php if ( current_user_can( 'edit_products' ) ) : ?>
-							<a class="btn btn-dark" href="<?php echo esc_url( admin_url( 'post-new.php?post_type=product' ) ); ?>">افزودن محصول</a>
+							<a class="btn btn-dark" href="<?php echo esc_url( admin_url( 'edit.php?post_type=product' ) ); ?>">مدیریت محصولات</a>
 						<?php else : ?>
 							<a class="btn btn-dark" href="<?php echo esc_url( noyan_page_url( 'contact', home_url( '/contact/' ) ) ); ?>">تماس با نویان</a>
 						<?php endif; ?>
