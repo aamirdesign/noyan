@@ -82,17 +82,26 @@ function noyan_bot_api( $method, $payload = array() ) {
 		return new WP_Error( 'noyan_bot_no_token', 'توکن ربات ثبت نشده است.' );
 	}
 
+	$host = wp_parse_url( $base, PHP_URL_HOST );
+
 	$response = wp_remote_post(
 		$base . '/' . $method,
 		array(
-			'timeout' => 20,
-			'headers' => array( 'Content-Type' => 'application/json' ),
-			'body'    => wp_json_encode( $payload ),
+			'timeout'         => 30,
+			'connect_timeout' => 15,
+			'httpversion'     => '1.1',
+			'headers'         => array( 'Content-Type' => 'application/json' ),
+			'body'            => wp_json_encode( $payload ),
+			'user-agent'      => 'NoyanBot/1.0; ' . home_url( '/' ),
 		)
 	);
 
 	if ( is_wp_error( $response ) ) {
-		return $response;
+		return new WP_Error(
+			'noyan_bot_http',
+			$response->get_error_message() . ' — ' . $host,
+			array( 'host' => $host )
+		);
 	}
 
 	$body = json_decode( wp_remote_retrieve_body( $response ), true );
@@ -100,11 +109,40 @@ function noyan_bot_api( $method, $payload = array() ) {
 	if ( ! is_array( $body ) || empty( $body['ok'] ) ) {
 		$message = isset( $body['description'] ) ? $body['description'] : 'پاسخ نامعتبر از سرویس ربات.';
 
-		return new WP_Error( 'noyan_bot_api', $message, array( 'status' => wp_remote_retrieve_response_code( $response ) ) );
+		return new WP_Error( 'noyan_bot_api', $message . ' — ' . $host, array( 'status' => wp_remote_retrieve_response_code( $response ) ) );
 	}
 
 	return $body;
 }
+
+/**
+ * Force IPv4 for bot API calls.
+ *
+ * Some Iranian servers advertise IPv6 without a working route, which makes
+ * cURL time out before it falls back to IPv4.
+ *
+ * @param resource|object $handle cURL handle.
+ * @param array           $args   Request args.
+ * @param string          $url    Request URL.
+ */
+function noyan_bot_http_api_curl( $handle, $args, $url ) {
+	if ( false === strpos( $url, 'bale.ai' ) && false === strpos( $url, 'telegram.org' ) ) {
+		return;
+	}
+
+	if ( defined( 'CURL_IPRESOLVE_V4' ) ) {
+		curl_setopt( $handle, CURLOPT_IPRESOLVE, CURL_IPRESOLVE_V4 );
+	}
+
+	curl_setopt( $handle, CURLOPT_CONNECTTIMEOUT, 15 );
+
+	// Some Iranian hosts negotiate HTTP/2 badly with the Bale gateway and hang
+	// until the request times out; plain HTTP/1.1 is always supported.
+	if ( defined( 'CURL_HTTP_VERSION_1_1' ) ) {
+		curl_setopt( $handle, CURLOPT_HTTP_VERSION, CURL_HTTP_VERSION_1_1 );
+	}
+}
+add_action( 'http_api_curl', 'noyan_bot_http_api_curl', 10, 3 );
 
 /**
  * Register the webhook with Bale/Telegram.
@@ -221,6 +259,10 @@ function noyan_bot_save_settings() {
 
 	check_admin_referer( 'noyan_bot_save' );
 
+	if ( function_exists( 'set_time_limit' ) ) {
+		@set_time_limit( 120 );
+	}
+
 	$enabled  = isset( $_POST['noyan_bot_enabled'] ) ? '1' : '';
 	$platform = isset( $_POST['noyan_bot_platform'] ) ? sanitize_key( wp_unslash( $_POST['noyan_bot_platform'] ) ) : 'bale';
 	$token    = isset( $_POST['noyan_bot_token'] ) ? sanitize_text_field( wp_unslash( $_POST['noyan_bot_token'] ) ) : '';
@@ -237,7 +279,14 @@ function noyan_bot_save_settings() {
 
 	if ( $enabled && $token ) {
 		$result = noyan_bot_set_webhook();
-		$notice = is_wp_error( $result ) ? 'خطا در ثبت وبهوک: ' . $result->get_error_message() : 'تنظیمات ذخیره شد و وبهوک ربات ثبت شد.';
+
+		if ( is_wp_error( $result ) ) {
+			$notice = 'خطا در ثبت وبهوک: ' . $result->get_error_message()
+				. "\n" . noyan_bot_network_report();
+			noyan_bot_log( 'ثبت وبهوک ناموفق: ' . $result->get_error_message() );
+		} else {
+			$notice = 'تنظیمات ذخیره شد و وبهوک ربات ثبت شد.';
+		}
 	} elseif ( $token ) {
 		noyan_bot_delete_webhook();
 		$notice = 'تنظیمات ذخیره شد. ربات خاموش است و وبهوک حذف شد.';
@@ -252,6 +301,83 @@ function noyan_bot_save_settings() {
 add_action( 'admin_post_noyan_bot_save', 'noyan_bot_save_settings' );
 
 /**
+ * Build a short network report for the bot API host.
+ *
+ * Used when an API call fails so the shop owner can tell the host support
+ * exactly which step is broken (DNS, TCP port 443, TLS or HTTP).
+ *
+ * @param string $host Host name. Defaults to the configured API host.
+ * @return string Plain-text report, one fact per line.
+ */
+function noyan_bot_network_report( $host = '' ) {
+	if ( ! $host ) {
+		$host = (string) wp_parse_url( noyan_bot_api_base(), PHP_URL_HOST );
+	}
+
+	if ( ! $host ) {
+		$host = ( 'telegram' === noyan_bot_get( 'platform', 'bale' ) ) ? 'api.telegram.org' : 'tapi.bale.ai';
+	}
+
+	$lines   = array();
+	$lines[] = 'هاست: ' . $host;
+
+	$ips = array();
+	if ( function_exists( 'dns_get_record' ) ) {
+		$records = @dns_get_record( $host, DNS_A );
+		if ( is_array( $records ) ) {
+			foreach ( $records as $record ) {
+				if ( ! empty( $record['ip'] ) ) {
+					$ips[] = $record['ip'];
+				}
+			}
+		}
+	}
+
+	if ( ! $ips ) {
+		$resolved = @gethostbynamel( $host );
+		if ( is_array( $resolved ) ) {
+			$ips = $resolved;
+		}
+	}
+
+	$lines[] = 'DNS: ' . ( $ips ? implode( ', ', array_slice( $ips, 0, 3 ) ) : 'نامشخص' );
+
+	// Connect by name so PHP uses the same resolver as cURL.
+	$errno  = 0;
+	$errstr = '';
+	$start  = microtime( true );
+	$socket = @fsockopen( $host, 443, $errno, $errstr, 8 );
+
+	if ( $socket ) {
+		$lines[] = 'اتصال TCP پورت ۴۴۳: باز (' . (int) round( ( microtime( true ) - $start ) * 1000 ) . ' میلی‌ثانیه)';
+		fclose( $socket );
+	} else {
+		$lines[] = 'اتصال TCP پورت ۴۴۳: بسته — ' . trim( $errstr . ' ' . ( $errno ? '(' . $errno . ')' : '' ) );
+	}
+
+	$errno  = 0;
+	$errstr = '';
+	$start  = microtime( true );
+	$tls    = @stream_socket_client( 'ssl://' . $host . ':443', $errno, $errstr, 10, STREAM_CLIENT_CONNECT );
+
+	if ( $tls ) {
+		$lines[] = 'دست‌دادن TLS: موفق (' . (int) round( ( microtime( true ) - $start ) * 1000 ) . ' میلی‌ثانیه)';
+		fclose( $tls );
+	} else {
+		$lines[] = 'دست‌دادن TLS: ناموفق — ' . trim( $errstr . ' ' . ( $errno ? '(' . $errno . ')' : '' ) );
+	}
+
+	$curl    = function_exists( 'curl_version' ) ? curl_version() : array();
+	$lines[] = 'کتابخانهٔ HTTP: ' . ( $curl ? 'cURL ' . ( isset( $curl['version'] ) ? $curl['version'] : '?' ) : 'Streams (cURL نصب نیست)' );
+	$lines[] = 'نسخهٔ وردپرس: ' . get_bloginfo( 'version' ) . ' — PHP ' . PHP_VERSION;
+
+	$lines[] = 'راهنما: اگر «اتصال TCP» بسته بود، دسترسی خروجی سرور به ' . $host . ':443 مسدود است و باید از پشتیبانی هاست باز شود.';
+	$lines[] = 'اگر TLS ناموفق بود، ساعت سرور یا بستهٔ گواهی‌های CA را بررسی کنید.';
+
+	return implode( "\n", $lines );
+}
+
+/**
  * Test the saved bot token and report the bot username.
  */
 function noyan_bot_test_connection() {
@@ -261,13 +387,21 @@ function noyan_bot_test_connection() {
 
 	check_admin_referer( 'noyan_bot_test' );
 
+	if ( function_exists( 'set_time_limit' ) ) {
+		@set_time_limit( 120 );
+	}
+
+	$start  = microtime( true );
 	$result = noyan_bot_api( 'getMe' );
+	$took   = (int) round( ( microtime( true ) - $start ) * 1000 );
 
 	if ( is_wp_error( $result ) ) {
-		$notice = 'تست اتصال ناموفق ⛔ ' . $result->get_error_message();
+		$notice = 'تست اتصال ناموفق ⛔ ' . $result->get_error_message() . ' (پس از ' . $took . ' میلی‌ثانیه)'
+			. "\n" . noyan_bot_network_report();
+		noyan_bot_log( 'تست اتصال ناموفق: ' . $result->get_error_message() );
 	} else {
 		$username = isset( $result['result']['username'] ) ? $result['result']['username'] : '—';
-		$notice   = 'اتصال موفق ✅ ربات: @' . $username;
+		$notice   = 'اتصال موفق ✅ ربات: @' . $username . ' (پاسخ در ' . $took . ' میلی‌ثانیه)';
 	}
 
 	set_transient( 'noyan_bot_notice', $notice, 60 );
@@ -275,6 +409,26 @@ function noyan_bot_test_connection() {
 	exit;
 }
 add_action( 'admin_post_noyan_bot_test', 'noyan_bot_test_connection' );
+
+/**
+ * Show the network report without calling the bot API.
+ */
+function noyan_bot_run_diagnostics() {
+	if ( ! current_user_can( 'manage_woocommerce' ) ) {
+		wp_die( esc_html__( 'دسترسی ندارید.', 'noyan' ) );
+	}
+
+	check_admin_referer( 'noyan_bot_diag' );
+
+	if ( function_exists( 'set_time_limit' ) ) {
+		@set_time_limit( 120 );
+	}
+
+	set_transient( 'noyan_bot_notice', "گزارش شبکه:\n" . noyan_bot_network_report(), 60 );
+	wp_safe_redirect( admin_url( 'edit.php?post_type=product&page=noyan-inventory-bot' ) );
+	exit;
+}
+add_action( 'admin_post_noyan_bot_diag', 'noyan_bot_run_diagnostics' );
 
 /**
  * Render the bot settings screen.
@@ -295,7 +449,10 @@ function noyan_bot_admin_page() {
 		<h1>ربات موجودی نویان</h1>
 
 		<?php if ( $notice ) : ?>
-			<div class="notice notice-info is-dismissible"><p><?php echo esc_html( $notice ); ?></p></div>
+			<?php $is_error = ( false !== mb_strpos( $notice, 'ناموفق' ) || false !== mb_strpos( $notice, 'خطا' ) ); ?>
+			<div class="notice <?php echo $is_error ? 'notice-error' : 'notice-success'; ?> is-dismissible">
+				<p style="white-space:pre-line;line-height:1.9"><?php echo esc_html( $notice ); ?></p>
+			</div>
 		<?php endif; ?>
 
 		<?php if ( ! $is_wc ) : ?>
@@ -309,6 +466,12 @@ function noyan_bot_admin_page() {
 				<li>توکن را پایین وارد کنید، ذخیره کنید و مطمئن شوید «وبهوک ثبت شد» را می‌بینید.</li>
 				<li>از گوشی مغازه به ربات <code>/start</code> بدهید؛ ربات شناسهٔ چت شما را نشان می‌دهد. آن را در «چت‌های مجاز» بگذارید و ذخیره کنید.</li>
 			</ol>
+			<p class="description" style="line-height:1.9">
+				اگر هنگام ذخیره پیام «Connection timed out» یا «cURL error 28» دیدید، سرور سایت نمی‌تواند به سرویس بله وصل شود.
+				دکمهٔ «تشخیص شبکهٔ سرور» را بزنید؛ اگر DNS یا پورت ۴۴۳ بسته بود، همین گزارش را برای پشتیبانی هاست بفرستید و
+				بخواهید دسترسی خروجی به <code>tapi.bale.ai</code> روی پورت ۴۴۳ باز شود. تا وقتی این دسترسی برقرار نشود،
+				وبهوک ثبت نمی‌شود ولی بقیهٔ تنظیمات ذخیره می‌مانند.
+			</p>
 			<p>
 				آدرس وبهوک:
 				<code style="direction:ltr;display:inline-block"><?php echo esc_html( noyan_bot_webhook_url() ); ?></code>
@@ -376,7 +539,14 @@ function noyan_bot_admin_page() {
 			<input type="hidden" name="action" value="noyan_bot_test" />
 			<?php wp_nonce_field( 'noyan_bot_test' ); ?>
 			<?php submit_button( 'تست اتصال ربات', 'secondary', 'submit', false ); ?>
-			<span class="description" style="margin-inline-start:8px">اول توکن را ذخیره کنید، بعد تست بگیرید.</span>
+			<span class="description" style="margin-inline-start:8px">اول توکن را ذخیره کنید، بعد تست بگیرید. ممکن است تا ۳۰ ثانیه طول بکشد.</span>
+		</form>
+
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="max-width:820px;margin:8px 0 0">
+			<input type="hidden" name="action" value="noyan_bot_diag" />
+			<?php wp_nonce_field( 'noyan_bot_diag' ); ?>
+			<?php submit_button( 'تشخیص شبکهٔ سرور', 'secondary', 'submit', false ); ?>
+			<span class="description" style="margin-inline-start:8px">بدون نیاز به توکن؛ DNS، پورت ۴۴۳ و TLS را بررسی می‌کند.</span>
 		</form>
 
 		<h2 style="margin-top:26px">آخرین عملیات</h2>
