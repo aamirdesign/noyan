@@ -326,3 +326,26 @@ function noyan_action_links( $links ) {
 	return $links;
 }
 add_filter( 'theme_action_links_noyan', 'noyan_action_links' );
+
+/**
+ * Fallback favicon tags.
+ *
+ * WordPress only prints icon links when a Site Icon is chosen in the
+ * customizer. The theme ships its own icons, so use them whenever the site
+ * icon is missing; this keeps the browser tab and the search results showing
+ * the Noyan mark on a fresh install or after a theme update.
+ */
+function noyan_output_favicons() {
+	if ( function_exists( 'has_site_icon' ) && has_site_icon() ) {
+		return;
+	}
+
+	$dir = get_template_directory_uri() . '/assets/img/';
+	?>
+	<link rel="icon" href="<?php echo esc_url( $dir . 'favicon-32.png' ); ?>" sizes="32x32" type="image/png">
+	<link rel="icon" href="<?php echo esc_url( $dir . 'favicon-16.png' ); ?>" sizes="16x16" type="image/png">
+	<link rel="icon" href="<?php echo esc_url( $dir . 'favicon-48.png' ); ?>" sizes="48x48" type="image/png">
+	<link rel="apple-touch-icon" href="<?php echo esc_url( $dir . 'apple-touch-icon.png' ); ?>">
+	<?php
+}
+add_action( 'wp_head', 'noyan_output_favicons', 5 );
