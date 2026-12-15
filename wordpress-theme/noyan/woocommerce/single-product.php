@@ -93,11 +93,50 @@ while ( have_posts() ) :
 					<?php woocommerce_template_single_add_to_cart(); ?>
 				</div>
 
-				<ul class="pd-notes">
-					<li><?php echo noyan_icon( 'truck', 16 ); // phpcs:ignore ?> ارسال رایگان برای سفارش‌های بالای ۲٬۵۰۰٬۰۰۰ تومان</li>
-					<li><?php echo noyan_icon( 'refresh', 16 ); // phpcs:ignore ?> تعویض سایز تا ۷ روز پس از دریافت</li>
-					<li><?php echo noyan_icon( 'shield', 16 ); // phpcs:ignore ?> تضمین اصالت و کیفیت دوخت نویان</li>
-				</ul>
+				<?php
+				/*
+				 * Trust notes under the add-to-cart button. Texts and icons are
+				 * editable in Customizer → تنظیمات نویان → صفحهٔ محصول.
+				 */
+				$noyan_notes = array(
+					array( 'pd_note_1', 'truck', 'ارسال رایگان برای سفارش‌های بالای ۲٬۵۰۰٬۰۰۰ تومان', true ),
+					array( 'pd_note_2', 'refresh', 'تعویض سایز تا ۷ روز پس از دریافت', true ),
+					array( 'pd_note_3', 'shield', 'تضمین اصالت و کیفیت دوخت نویان', true ),
+					array( 'pd_note_4', 'headset', '', false ),
+				);
+				$noyan_notes_out = array();
+
+				foreach ( $noyan_notes as $noyan_note ) {
+					if ( ! (bool) noyan_mod( $noyan_note[0] . '_show', $noyan_note[3] ) ) {
+						continue;
+					}
+
+					$noyan_note_text = trim( (string) noyan_mod( $noyan_note[0] . '_text', $noyan_note[2] ) );
+
+					if ( '' === $noyan_note_text ) {
+						continue;
+					}
+
+					$noyan_notes_out[] = array(
+						'icon' => (string) noyan_mod( $noyan_note[0] . '_icon', $noyan_note[1] ),
+						'text' => $noyan_note_text,
+					);
+				}
+				?>
+				<?php if ( $noyan_notes_out ) : ?>
+					<ul class="pd-notes">
+						<?php foreach ( $noyan_notes_out as $noyan_note ) : ?>
+							<li>
+								<?php
+								if ( 'none' !== $noyan_note['icon'] ) {
+									echo noyan_icon( $noyan_note['icon'], 16 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+								}
+								echo esc_html( $noyan_note['text'] );
+								?>
+							</li>
+						<?php endforeach; ?>
+					</ul>
+				<?php endif; ?>
 
 				<div class="accordion" id="tab-reviews">
 					<div class="acc-item">

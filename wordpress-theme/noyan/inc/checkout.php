@@ -213,3 +213,64 @@ function noyan_render_shipping_note() {
 	<?php
 }
 add_action( 'woocommerce_review_order_after_order_total', 'noyan_render_shipping_note' );
+
+/**
+ * Make e-mail and postcode optional on the checkout form.
+ *
+ * Orders are confirmed by phone / WhatsApp, so the customer may leave the
+ * e-mail address and postcode empty and still place the order. WooCommerce
+ * keeps validating the format whenever something is typed.
+ *
+ * @param array $fields Checkout fields.
+ * @return array
+ */
+function noyan_optional_checkout_fields( $fields ) {
+	foreach ( array( 'billing_email', 'billing_postcode', 'shipping_postcode' ) as $key ) {
+		if ( isset( $fields['billing'][ $key ] ) ) {
+			$fields['billing'][ $key ]['required'] = false;
+		}
+
+		if ( isset( $fields['shipping'][ $key ] ) ) {
+			$fields['shipping'][ $key ]['required'] = false;
+		}
+	}
+
+	return $fields;
+}
+add_filter( 'woocommerce_checkout_fields', 'noyan_optional_checkout_fields', 20 );
+
+/**
+ * Do not create a user account when the e-mail field is empty.
+ *
+ * WooCommerce cannot create an account without an e-mail address, which would
+ * block the order; the order is placed as a guest instead.
+ *
+ * @param array $data Posted checkout data.
+ * @return array
+ */
+function noyan_checkout_guest_without_email( $data ) {
+	if ( empty( $data['billing_email'] ) ) {
+		$data['createaccount'] = 0;
+	}
+
+	return $data;
+}
+add_filter( 'woocommerce_checkout_posted_data', 'noyan_checkout_guest_without_email' );
+
+/**
+ * Do not force account registration when the e-mail field is empty.
+ *
+ * @param bool $required Whether registration is required.
+ * @return bool
+ */
+function noyan_checkout_registration_required( $required ) {
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing
+	$email = isset( $_POST['billing_email'] ) && is_string( $_POST['billing_email'] ) ? sanitize_email( wp_unslash( $_POST['billing_email'] ) ) : '';
+
+	if ( '' === $email ) {
+		return false;
+	}
+
+	return $required;
+}
+add_filter( 'woocommerce_checkout_registration_required', 'noyan_checkout_registration_required' );
